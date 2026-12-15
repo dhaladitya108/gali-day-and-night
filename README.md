@@ -4,6 +4,22 @@
 
 Explore five connected lanes in an old North Indian neighbourhood. Start in the dark passage, climb the shrine steps and emerge in the market. Press **T** anywhere to compare afternoon and midnight from the same spot.
 
+## The making of Gali
+
+Our **C++ path tracer** follows light as it bounces between walls and paving. It captures the subtle light around ledges and doorways that our original 20 cm grid missed.
+
+### Shuttered shops
+
+| Early build | Current build |
+| --- | --- |
+| ![Early lane with bright silver motorcycle parts and matching shutters](making-of/shops-early.webp) | ![Current lane with a dustier motorcycle, deeper doorways and sunlit paving](making-of/shops-day.webp) |
+
+### The shrine steps
+
+| Early build | Current build |
+| --- | --- |
+| ![Early stone steps between blue walls with a shrine on the right](making-of/steps-early.webp) | ![Sunlight falling across the worn steps and the wall below the shrine](making-of/steps-day.webp) |
+
 ## Build your own version with our prompt
 
 We combined the original brief and the changes we made during testing into [one reusable prompt](reference-kit/Gali-Prompt.txt). The [reference kit](reference-kit/) includes that prompt and 15 images. You can use it in a fresh Codex project without sharing the finished implementation.
