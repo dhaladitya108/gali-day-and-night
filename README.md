@@ -22,7 +22,7 @@ Our **C++ path tracer** follows light as it bounces between walls and paving. It
 
 ## Build your own version with our prompt
 
-We combined the original brief and the changes we made during testing into [one reusable prompt](reference-kit/Gali-Prompt.txt). The [reference kit](reference-kit/) includes that prompt and 15 images. You can use it in a fresh Codex project without sharing the finished implementation.
+We combined the original brief and the changes we made during testing into [one reusable prompt](reference-kit/Gali-Prompt.txt). You can paste the full prompt into a fresh Codex chat on its own. It includes the camera settings, lighting workflow and visual checks. No external examples or reference images are required. For a closer visual match, the [reference kit](reference-kit/) includes that prompt and 15 optional images. You can use it in a fresh Codex project without sharing the finished implementation.
 
 1. On GitHub, choose **Code → Download ZIP** and extract it. Copy just the `reference-kit` folder into an empty project. If you already have a clone, copy the same folder from there.
 2. Open the new project in Codex. Use a session that can write files, run shell commands and inspect browser screenshots. For the lighting workflow we used Node.js 22+, a C++17 compiler and a WebGL 2 browser.
