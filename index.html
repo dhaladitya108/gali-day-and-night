@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Gali · Day &amp; Night</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070e13;color:#f6efe2;font:14px/1.55 system-ui,sans-serif;overflow:hidden;user-select:none}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+aside{position:fixed;bottom:max(25px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);transition:opacity .6s;max-width:96vw}
+aside.away{opacity:0;pointer-events:none}
+#mode{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));padding:4px;border-radius:30px;background:#101719df;border:1px solid #ffffff30;box-shadow:0 3px 18px #0003}
+#mode button{font-size:14px;padding:10px 14px;display:inline-flex;align-items:center;gap:7px}
+#mode svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round}
+#night[aria-pressed=true]{background:#bce5e2;color:#12272b}
+#day[aria-pressed=true]{background:#ffe3ab;color:#38290d}
+aside:focus-within{opacity:1;pointer-events:auto}
+nav,article{background:#151713d9;border:1px solid #ffffff28;backdrop-filter:blur(15px);box-shadow:0 8px 36px #0003}
+nav{display:flex;align-items:center;padding:5px;border-radius:28px;white-space:nowrap}
+button{font:500 13px system-ui;color:inherit;border:0;border-radius:30px;cursor:pointer;background:none;padding:10px 15px}
+button:hover,button:focus-visible{background:#ffffff26}
+#tour{background:#f1e7cf;color:#25221a;font-weight:600}
+article{position:absolute;width:330px;max-width:92vw;bottom:65px;left:50%;transform:translateX(-50%);padding:15px 20px;border-radius:15px}
+article div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff21}article div:last-child{border:0}
+strong{font-weight:550;color:#a2dfd6}
+#loading{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;font-size:15px}
+#loading b{display:block;font:italic 50px Georgia,serif;margin-bottom:8px}
+@media(max-width:430px){button{padding:10px 8px;font-size:12px}}
+</style>
+<canvas aria-label="Walk through five lanes. Use W A S D to move and drag to look around."></canvas>
+<div id="loading"><b>Gali</b>The Witching Hour · Headphones recommended</div>
+<div id="mode" hidden role="group" aria-label="Time of day" title="Switch time of day (T)">
+<button id="day" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Day</button>
+<button id="night" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/></svg>Night</button>
+</div>
+<aside hidden>
+<article hidden id="guide">
+<div>Walk <strong>W A S D</strong></div>
+<div>Look around <strong>Drag or ← →</strong></div>
+<div>Look up / down <strong>E / C</strong></div>
+<div>Guided walk <strong>Space</strong></div>
+<div>Five camera views <strong>1 – 5</strong></div>
+<div>Indirect light <strong id="gi">G · On</strong></div>
+<div>Day / Night <strong>T</strong></div>
+<div>Sound <strong>M</strong></div>
+<div>Full screen <strong>F</strong></div>
+<div>Touch <strong>Move left · Look right</strong></div>
+</article>
+<nav><button id="tour">▶　Walk route</button><button id="sound">Sound off</button><button id="help">Controls</button><button id="full" aria-label="Full screen">⛶</button></nav>
+</aside>
+<script type="module" src="./main.js"></script>
+</html>
