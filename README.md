@@ -1,12 +1,66 @@
 # Gali · Day & Night
 
-[Play the public walk](https://gali-the-witching-hour.olivesycamore64.chatgpt.site/)
+[Play the public walk](https://gali-the-witching-hour.olivesycamore64.chatgpt.site/) · [Read the full prompt](reference-kit/Gali-Prompt.txt) · [Browse the reference kit](reference-kit/)
 
-To run a fresh checkout, use Node.js 22 or later and run `node pack.mjs` in the repository root. The baked assets are included. Open `../Gali.html` in a WebGL 2 browser.
+Explore five connected lanes in an old North Indian neighbourhood. Start in the dark passage, climb the shrine steps and emerge in the market. Press **T** anywhere to compare afternoon and midnight from the same spot.
 
-The night edition reuses the static daylight bake as a dim blue moonlight approximation. Five suspended lamps join the six original practicals. A depth-aware mist pass adds halos and a moving ground layer. Use the in-game switch to select daylight.
+## Build your own version with our prompt
 
-Open the standalone **Gali.html** in a WebGL 2 browser. It contains local copies of all required assets, the baked lighting, and Three.js 0.180.0. The source edition in this directory uses ES modules. Serve this directory with a static HTTP server to run index.html while editing.
+We combined the original brief and the changes we made during testing into [one reusable prompt](reference-kit/Gali-Prompt.txt). The [reference kit](reference-kit/) includes that prompt and 15 images. You can use it in a fresh Codex project without sharing the finished implementation.
+
+1. On GitHub, choose **Code → Download ZIP** and extract it. Copy just the `reference-kit` folder into an empty project. If you already have a clone, copy the same folder from there.
+2. Open the new project in Codex. Use a session that can write files, run shell commands and inspect browser screenshots. For the lighting workflow we used Node.js 22+, a C++17 compiler and a WebGL 2 browser.
+3. Paste the following message into the new chat.
+
+```text
+Build a new version of Gali from scratch in this project. Read Gali-Prompt.txt
+in the supplied reference kit and follow it as my project brief. If the kit
+is attached as a ZIP, extract it first. Study the Photo, Day and Night views
+for all five stops before you build. Keep the reference files intact.
+
+Run the walk in a browser. Capture each viewpoint in both modes, compare it
+with the matching references, fix visible differences and repeat. Deliver
+the working offline walk, editable source and a comparison of the results.
+```
+
+**Using chat attachments instead?** Compress just the `reference-kit` folder, attach the ZIP and paste the same message. From a Git checkout you can create that ZIP with one command.
+
+```sh
+git archive --format=zip --output=Gali-Reference-Kit.zip HEAD:reference-kit
+```
+
+### Compare the five viewpoints
+
+Use the photo for scale, framing and wear. Use the two browser captures to judge the lighting. The number keys in the walk match the rows below.
+
+| Key | Location | Original | Afternoon | Midnight |
+| --- | --- | --- | --- | --- |
+| 1 | Dark passage | [Photo](reference-kit/Photos/01-Passage.png) | [Day](reference-kit/Day/01-Passage.png) | [Night](reference-kit/Night/01-Passage.png) |
+| 2 | Hand pump | [Photo](reference-kit/Photos/02-Pump.png) | [Day](reference-kit/Day/02-Pump.png) | [Night](reference-kit/Night/02-Pump.png) |
+| 3 | Shuttered shops | [Photo](reference-kit/Photos/03-Shutters.png) | [Day](reference-kit/Day/03-Shutters.png) | [Night](reference-kit/Night/03-Shutters.png) |
+| 4 | Shrine steps | [Photo](reference-kit/Photos/04-Steps.png) | [Day](reference-kit/Day/04-Steps.png) | [Night](reference-kit/Night/04-Steps.png) |
+| 5 | Market | [Photo](reference-kit/Photos/05-Market.png) | [Day](reference-kit/Day/05-Market.png) | [Night](reference-kit/Night/05-Market.png) |
+
+### What to check on each pass
+
+- **Layout first.** Line up the manhole, hand pump, front wheel, shrine and rickshaw before tuning materials. Try the low motorcycle view at about 0.98 m above the paving.
+- **Lighting next.** Press **T** and compare both modes without moving. Check that the bike tyres touch the ground, water reflects the nearby lamps and the stairs remain readable at night. Press **G** to isolate the effect of bounced light.
+- **Motion and sound last.** Stand still between the first two doors, then walk slowly past them. Watch for shimmering trim. Pause at night to hear the trailing footsteps, then switch to Day and check that the eerie sounds stop.
+
+For your own neighbourhood, replace each numbered photo and revise the matching route paragraph. Update the Day and Night targets if the layout changes. Generated details will vary across runs. For the exact Gali experience, run the checked-in build below.
+
+## Run this version
+
+From the repository root, use Node.js 22 or newer. The baked lighting and Three.js are included.
+
+```sh
+node verify.mjs
+node pack.mjs
+```
+
+Open `../Gali.html` in a WebGL 2 browser. The packer writes to the **parent directory** and replaces any existing file named `Gali.html` there. During development, you can also serve the repository root over HTTP and open `index.html`.
+
+Night reuses the daylight bake as a dim blue moonlight approximation. Five suspended lamps join the six original lights. A depth-aware mist pass adds halos and a moving ground layer.
 
 ## Walk
 
@@ -17,7 +71,7 @@ Select Day or Night in the top right or press T. Both modes share the same camer
 - On touchscreens, drag the left side to move and the right side to look.
 - Walking enables synthesized stereo whispers, distant wails, wind and footsteps. Stop to hear two more steps behind you. G compares the baked diffuse lighting against a basic sky fill and holds exposure while disabled. M toggles sound, F toggles full screen, H shows controls. Move the pointer to bring back the controls.
 
-## Build
+## Rebuild the lighting after scene edits
 
 Use Node.js 22 or newer from this directory. Rebuilding the surface lightmap also requires a C++17 compiler. No npm installation is needed.
 
