@@ -15,8 +15,8 @@ export function build(g) {
   const sill=(x,y,w,d=.15)=>{band(x,y,w,.09,d);band(x,y-.075,w-.06,.07,d*.71,0xb7a691)}
   function casing(w,h,d,c,f=.08) {
     for(let s of [-1,1]) band(s*(w-f)/2,h/2,f,h,d,c)
-    band(0,h-f/2,w,f,d,c)
-    band(0,f/2,w,f,d,c)
+    // Seat the horizontal trim slightly proud of the uprights at the joints.
+    for(let y of [h-f/2,f/2])box(0,y,-d*.46-.003,w,f,d,c,'concrete')
   }
   function gate(w=1,h=2.15,style=0) {
     const c=[0x563b2b,0x367a81,0x455b51,0x6f251e][style]
@@ -44,8 +44,10 @@ export function build(g) {
     const d=.37
     slab(0,0,w,h,0x241f1a,'concrete',.03)
     group(0,0,-.012,0,()=>gate(w-.14,h-.07,style))
-    for(let s of [-1,1])box(s*(w/2+.03),h/2,-d/2,.065,h,d,concrete,'stone')
-    box(0,h,-d/2,w+.09,.1,d,concrete,'stone')
+    // The opening is exactly d deep. Step the stone faces out from the
+    // wall and from one another without changing their baked chart sizes.
+    for(let s of [-1,1])box(s*(w/2+.03),h/2,-d/2-.009,.065,h,d,concrete,'stone')
+    box(0,h,-d/2-.015,w+.09,.1,d,concrete,'stone')
     box(0,.061,-d/2-.046,w+.09,.12,d+.1,0xc0b3a4,'stone')
   }
   function jali(w,h,c) {

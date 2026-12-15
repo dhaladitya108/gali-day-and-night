@@ -355,7 +355,9 @@ void main(){
  vec2 center=st-.5;vec2 uv=.5+center*(.981+.037*dot(center,center));
  vec3 p=world(uv),ray=p-origin;
  float d=length(ray);ray/=d;
- float g=hash(gl_FragCoord.xy+fract(clockTime));
+ // Keep the sampling pattern fixed across frames. Temporal jitter without
+ // history filtering makes contact shadows boil in deep recesses.
+ float g=hash(gl_FragCoord.xy);
  vec3 rgb=texture(colorTex,uv).rgb;
  // Resolve thin high-contrast edges in linear space.
  vec2 texel=1./res;
@@ -373,11 +375,11 @@ void main(){
  vec3 norm=normalize(cross(dot(xa,xa)<dot(xb,xb)?xa:xb,dot(ya,ya)<dot(yb,yb)?ya:yb));
  if(d<67.){
  float ao=0.;
- vec2 dir=vec2(cos(g*6.28),sin(g*6.28));
+ vec2 dir=vec2(cos(g*.38),sin(g*.38));
  for(int i=0;i<12;i++){
  float t=(float(i)+.5)/12.;
  vec2 duv=dir*res.y/res*min(.15,.42/d)*t*t;
- vec3 diff=world(uv+duv)-p;
+ vec3 diff=world(snapped+duv)-p;
  float l=length(diff);
  ao+=max(0.,(dot(norm,diff)-.0014)/max(.0001,l)-.09)*(1.-smoothstep(.018,.52,l));
  dir=mat2(-.737,.675,-.675,-.737)*dir;

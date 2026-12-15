@@ -66,8 +66,8 @@ export class Walker{
   this.y=lerp(this.y,height(this.x)+this.stance,1-Math.exp(-dt*13))
   this.phase+=Math.PI*distance/(stairs?.4:.652)
   let f=Math.min(1,this.speed/1.18),sway=.032*Math.sin(this.phase)*f
-  let bob=-Math.cos(this.phase*2)*.026*f+.0023*Math.sin(time*1.88)
+  let bob=-Math.cos(this.phase*2)*.026*f+.0023*f*Math.sin(time*1.88)
   cam.position.set(this.x+sway*Math.cos(this.yaw),this.y+bob,-this.z+sway*Math.sin(this.yaw))
-  cam.rotation.set(this.pitch+.004*f*Math.sin(this.phase*2),-this.yaw+sway*.16,-sway*.31+.0015*Math.sin(time),'YXZ')
+  cam.rotation.set(this.pitch+.004*f*Math.sin(this.phase*2),-this.yaw+sway*.16,-sway*.31+.0015*f*Math.sin(time),'YXZ')
  }
 }

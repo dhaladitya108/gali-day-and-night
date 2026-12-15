@@ -35,3 +35,11 @@ w.keys.KeyA=1
 for(let f=0;f<200;f++)w.tick(.02,camera,f*.02)
 assert(w.x<-.55&&w.x>-.63)
 console.log('Wall collision passed')
+// A parked camera must not cross subpixel depth boundaries on idle frames.
+w.keys={}
+w.jump(0)
+w.tick(1/60,camera,0)
+const pose=()=>[...camera.position.toArray(),...camera.quaternion.toArray()]
+const idle=pose()
+for(let t=1;t<=4;t++){w.tick(1/60,camera,t);assert.deepEqual(pose(),idle)}
+console.log('Idle camera stability passed')
