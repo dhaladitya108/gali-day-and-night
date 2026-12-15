@@ -70,8 +70,8 @@ For your own neighbourhood, replace each numbered photo and revise the matching 
 From the repository root, use Node.js 22 or newer. The baked lighting and Three.js are included.
 
 ```sh
-node verify.mjs
-node pack.mjs
+node tools/verify.mjs
+node tools/pack.mjs
 ```
 
 Open `../Gali.html` in a WebGL 2 browser. The packer writes `Gali.html` and `Making of Gali.html` to the **parent directory**, replacing existing files with those names. Open the making-of page separately to compare the builds. Its **Enter the walk** link opens the walk. The walk has no link back to the comparison. During development, you can also serve the repository root over HTTP and open `index.html`.
@@ -92,16 +92,33 @@ Select Day or Night in the top right or press T. Both modes share the same camer
 Use Node.js 22 or newer from this directory. Rebuilding the surface lightmap also requires a C++17 compiler. No npm installation is needed.
 
 ```sh
-clang++ -std=c++17 -O3 -ffast-math -pthread trace.cpp -o /tmp/gali-trace
-node export.mjs | /tmp/gali-trace 48
-node bake.mjs 640
-node contacts.mjs
-node occlusion.mjs
-node verify.mjs
-node pack.mjs
+clang++ -std=c++17 -O3 -ffast-math -pthread tools/lighting/trace.cpp -o /tmp/gali-trace
+node tools/lighting/export.mjs | /tmp/gali-trace 48 assets/lighting/surface.bin
+node tools/lighting/bake.mjs 640
+node tools/lighting/contacts.mjs
+node tools/lighting/occlusion.mjs
+node tools/verify.mjs
+node tools/pack.mjs
 ```
 
-The first five commands rebuild surface.bin, irradiance.bin, direction.bin, pavement.bin, contacts.bin and occlusion.bin after scene edits. The verification script checks buffer integrity, atlas sizes, obstacle and wall constraints, and guided walks from every camera at five simulation rates. The packer writes Gali.html to the parent directory.
+These commands compile the tracer and rebuild the six buffers in `assets/lighting/` after scene edits. The verification script checks buffer integrity, atlas sizes, obstacle and wall constraints, and guided walks from every camera at five simulation rates. The packer writes Gali.html to the parent directory.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `index.html` | Main entry point for the walk |
+| `src/scene/` | Geometry, street layout, architecture, props and vehicles |
+| `src/render/` | WebGL renderer, shaders, dust and lightmap charts |
+| `src/player/` | Navigation, reference viewpoints and sound |
+| `assets/` | Texture atlases and baked lighting buffers |
+| `tools/` | Offline packer and verification script |
+| `tools/lighting/` | Scene exporter, lighting bakers and C++ tracer |
+| `vendor/three/` | Vendored Three.js and its license |
+| `making-of/` | Comparison page and its media |
+| `reference-kit/` | Reusable prompt and reference images |
+
+`src/main.js` starts the renderer, navigation and audio.
 
 ## Source guide
 
@@ -112,4 +129,4 @@ The first five commands rebuild surface.bin, irradiance.bin, direction.bin, pave
 - bake.mjs traces diffuse paths in a simplified voxel grid. The directional volume records the incoming light direction weighted by path luminance so normals affect diffuse shading in shadow. contacts.mjs records ambient occlusion on the ground. occlusion.mjs traces 48 directions around the fine geometry, including engine parts. Run it again after changes to vertex order or count. Two street reflection probes are captured at startup. Geometry and light positions are static. A change to the number of point lights also requires updating the array lengths and loop in shaders.js.
 - main.js, walk.js, views.js and audio.js handle interaction, guided navigation, reference cameras and sound synthesis.
 
-Three.js is included under the MIT license in THREE-LICENSE.txt.
+Three.js is included under the MIT license in [THREE-LICENSE.txt](vendor/three/THREE-LICENSE.txt).

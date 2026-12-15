@@ -1,6 +1,6 @@
 // Pipe this compact little-endian scene stream to trace.cpp
-import {city} from './city.js'
-import {charts} from './charts.js'
+import {city} from '../../src/scene/city.js'
+import {charts} from '../../src/render/charts.js'
 const dummy=new Proxy({},{get:()=>()=>dummy})
 globalThis.document={createElement:()=>({getContext:()=>dummy})}
 const {batches}=city()

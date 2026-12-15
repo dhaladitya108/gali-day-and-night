@@ -1,6 +1,6 @@
 // Offline diffuse path tracer. Voxelize static triangles, then sample incident
 // radiance throughout the streets, including two diffuse surface interactions.
-import {city} from './city.js'
+import {city} from '../../src/scene/city.js'
 import {writeFileSync} from 'node:fs'
 let g=city(true)
 const X=240,Y=80,Z=320,S=X*Y,count=S*Z
@@ -100,7 +100,7 @@ for(let pass=0;pass<3;pass++){
  if(n){out[i]=r/n;out[i+1]=g/n;out[i+2]=b/n;out[i+3]=Math.max(a[i+3],120)}
  }
 }
-writeFileSync('irradiance.bin',out)
+writeFileSync(new URL('../../assets/lighting/irradiance.bin',import.meta.url),out)
 // Smooth radiance-weighted directions before normalizing to suppress low-light noise.
 for(let pass=0;pass<4;pass++){
  const old=moment.slice()
@@ -111,7 +111,7 @@ for(let i=0;i<out.length;i+=4){
  for(let j=0;j<3;j++)direction[i+j]=128+Math.round(127*moment[i+j]/(.006+moment[i+3]))
  direction[i+3]=255
 }
-writeFileSync('direction.bin',direction)
+writeFileSync(new URL('../../assets/lighting/direction.bin',import.meta.url),direction)
 
 // Upward-facing diffuse receiver atlas. Two strips share the UV layout
 // of contacts.mjs so the lightmap and near-field occlusion align.
@@ -128,4 +128,4 @@ for(let pass=0;pass<5;pass++){
  for(let i=0;i<a.length;i+=4)for(let c=0;c<3;c++)
  pavement[i+c]=(a[i+c]*2+(a[i+c+4]||0)+(a[i+c-4]||0)+(a[i+c+512]||0)+(a[i+c-512]||0))/6
 }
-writeFileSync('pavement.bin',pavement)
+writeFileSync(new URL('../../assets/lighting/pavement.bin',import.meta.url),pavement)

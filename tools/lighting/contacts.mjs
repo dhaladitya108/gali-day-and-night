@@ -1,7 +1,7 @@
 // Project the lower two metres of geometry into a height field, then
 // integrate occlusion at increasing radii. In the atlas, the two streets
 // run parallel so the bake uses only 512 x 4096 single-channel texels.
-import {city} from './city.js'
+import {city} from '../../src/scene/city.js'
 import {writeFileSync} from 'node:fs'
 const fake=new Proxy({}, {get(){return ()=>fake}})
 global.document={createElement:()=>({getContext:()=>fake})}
@@ -44,4 +44,4 @@ for(let [size,strength] of [[.037,.9],[.12,1.05],[.39,1.72],[.89,1.68]]){
  for(let t=0;t<2;t++){blur(1,Math.round(size*20));blur(W,Math.round(size*36))}
  for(let i=0;i<N;i++)out[i]+=a[i]*strength
 }
-writeFileSync('contacts.bin',Uint8Array.from(out,v=>Math.round(Math.exp(-v)*255)))
+writeFileSync(new URL('../../assets/lighting/contacts.bin',import.meta.url),Uint8Array.from(out,v=>Math.round(Math.exp(-v)*255)))

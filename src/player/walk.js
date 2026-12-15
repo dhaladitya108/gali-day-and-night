@@ -1,4 +1,4 @@
-import {floor} from './geometry.js'
+import {floor} from '../scene/geometry.js'
 import {views} from './views.js'
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))

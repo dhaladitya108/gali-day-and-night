@@ -149,6 +149,6 @@ int main(int argc,char**argv){
   for(int c=0;c<3;c++)output[4*dst+c]=min(255.f,sqrtf(sum[c]/weight)*150.f+.5f);
   output[4*dst+3]=255;
  }
- auto fp=fopen(argc>2?argv[2]:"surface.bin","wb");
+ auto fp=fopen(argc>2?argv[2]:"assets/lighting/surface.bin","wb");
  fwrite(output,1,sizeof(output),fp);fclose(fp);
 }

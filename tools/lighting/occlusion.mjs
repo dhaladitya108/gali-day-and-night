@@ -1,6 +1,6 @@
 // Local occlusion bake for the small mechanical parts missed by the GI grid.
 // Work on one street at a time at 2.5 cm, with 48 Fibonacci directions.
-import {city} from './city.js'
+import {city} from '../../src/scene/city.js'
 import {writeFileSync} from 'node:fs'
 const ctx=new Proxy({},{get:()=>()=>ctx})
 globalThis.document={createElement:()=>({getContext:()=>ctx})}
@@ -49,4 +49,4 @@ for(let [lane,{p,i,n,c}] of city().batches.entries()){
  }
  buffers.push(result)
 }
-writeFileSync('occlusion.bin',Buffer.concat(buffers))
+writeFileSync(new URL('../../assets/lighting/occlusion.bin',import.meta.url),Buffer.concat(buffers))

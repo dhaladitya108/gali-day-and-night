@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {statSync} from 'node:fs'
-import {city} from './city.js'
-import {Walker} from './walk.js'
-import {PerspectiveCamera} from './three.module.min.js'
+import {city} from '../src/scene/city.js'
+import {Walker} from '../src/player/walk.js'
+import {PerspectiveCamera} from '../vendor/three/three.module.min.js'
 const context=new Proxy({}, {get:()=>()=>context})
 globalThis.document={createElement:()=>({getContext:()=>context})}
 const g=city()
@@ -13,7 +13,7 @@ for(let batch of g.batches){
 assert.equal(g.lights.length,6)
 console.log(g.batches.reduce((sum,b)=>sum+b.i.length/3,0),'triangles')
 for(const [file,bytes] of [['surface',1536*1536*4],['occlusion',g.batches.reduce((a,b)=>a+b.p.length/3,0)],['contacts',512*4096],['pavement',128*1024*4],['direction',120*40*160*4],['irradiance',120*40*160*4]]){
- assert.equal(statSync(new URL(file+'.bin',import.meta.url)).size,bytes)
+ assert.equal(statSync(new URL('../assets/lighting/'+file+'.bin',import.meta.url)).size,bytes)
 }
 let camera=new PerspectiveCamera()
 for(const fps of [15,24,30,60,120]){

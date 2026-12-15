@@ -1,5 +1,5 @@
 import {shared} from './shaders.js'
-import * as T from './three.module.min.js'
+import * as T from '../../vendor/three/three.module.min.js'
 // Billow in local eddies. Particles are denser under the skylight and over the stairs.
 export function dust(U){
  let pts=[],seed=761

@@ -1,6 +1,6 @@
-import {renderer} from './renderer.js'
-import {Walker} from './walk.js'
-import {Sound} from './audio.js'
+import {renderer} from './render/renderer.js'
+import {Walker} from './player/walk.js'
+import {Sound} from './player/audio.js'
 
 const canvas=document.querySelector('canvas'),bar=document.querySelector('aside')
 const id=x=>document.getElementById(x)

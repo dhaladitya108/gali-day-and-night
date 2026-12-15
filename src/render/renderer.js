@@ -1,8 +1,8 @@
 import {charts} from './charts.js'
 import {dust} from './dust.js'
-import * as T from './three.module.min.js'
+import * as T from '../../vendor/three/three.module.min.js'
 import * as S from './shaders.js'
-import {city} from './city.js'
+import {city} from '../scene/city.js'
 export async function renderer(canvas){
  const r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:true})
  const cam=new T.PerspectiveCamera(72,1,.038,72), reflected=cam.clone(),scene=new T.Scene()
@@ -14,21 +14,21 @@ export async function renderer(canvas){
  const frame=rt(1,1,{depthTexture:depth(),generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
  const mirror=rt(1,1),eyes=[rt(1,1),rt(1,1)]
  let load=async f=>{let t=await new T.TextureLoader().loadAsync(f);t.flipY=false;t.anisotropy=4;return t}
- const [walls,street,bytes]=await Promise.all([load('wall.png'),load('ground.png'),fetch('irradiance.bin').then(v=>v.arrayBuffer())])
+ const [walls,street,bytes]=await Promise.all([load('assets/textures/wall.png'),load('assets/textures/ground.png'),fetch('assets/lighting/irradiance.bin').then(v=>v.arrayBuffer())])
  let volume=new T.Data3DTexture(new Uint8Array(bytes),120,40,160)
  volume.format=T.RGBAFormat;volume.minFilter=volume.magFilter=T.LinearFilter;volume.needsUpdate=true
- const detail=await load('detail.png')
- let direction=new T.Data3DTexture(new Uint8Array(await fetch('direction.bin').then(r=>r.arrayBuffer())),120,40,160)
+ const detail=await load('assets/textures/detail.png')
+ let direction=new T.Data3DTexture(new Uint8Array(await fetch('assets/lighting/direction.bin').then(r=>r.arrayBuffer())),120,40,160)
  direction.format=T.RGBAFormat;direction.minFilter=direction.magFilter=T.LinearFilter;direction.needsUpdate=true
  let seed=63678
  let grain=new T.DataTexture(Uint8Array.from({length:65536},()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>24)),256,256,T.RedFormat)
  grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.minFilter=grain.magFilter=T.LinearFilter;grain.needsUpdate=true
- let contacts=new T.DataTexture(new Uint8Array(await fetch('contacts.bin').then(v=>v.arrayBuffer())),512,4096,T.RedFormat)
+ let contacts=new T.DataTexture(new Uint8Array(await fetch('assets/lighting/contacts.bin').then(v=>v.arrayBuffer())),512,4096,T.RedFormat)
  contacts.minFilter=contacts.magFilter=T.LinearFilter;contacts.needsUpdate=true
- let pavement=new T.DataTexture(new Uint8Array(await fetch('pavement.bin').then(v=>v.arrayBuffer())),128,1024,T.RGBAFormat)
+ let pavement=new T.DataTexture(new Uint8Array(await fetch('assets/lighting/pavement.bin').then(v=>v.arrayBuffer())),128,1024,T.RGBAFormat)
  pavement.minFilter=pavement.magFilter=T.LinearFilter;pavement.needsUpdate=true
  let g=city()
- const atlas=new T.DataTexture(new Uint8Array(await fetch('surface.bin').then(r=>r.arrayBuffer())),1536,1536,T.RGBAFormat)
+ const atlas=new T.DataTexture(new Uint8Array(await fetch('assets/lighting/surface.bin').then(r=>r.arrayBuffer())),1536,1536,T.RGBAFormat)
  atlas.minFilter=atlas.magFilter=T.LinearFilter;atlas.needsUpdate=true
  for(let b of g.batches)b.chartUV=new Float32Array(b.p.length/3*2)
  for(let {lane,j,x,y,w,h} of charts(g.batches)){
@@ -38,7 +38,7 @@ export async function renderer(canvas){
    arr[(j+t)*2+1]=(y+(t>=2?h:0))/1536
   }
  }
- let shade=new Uint8Array(await fetch('occlusion.bin').then(v=>v.arrayBuffer()))
+ let shade=new Uint8Array(await fetch('assets/lighting/occlusion.bin').then(v=>v.arrayBuffer()))
  let offset=0
  if(shade.length!==g.batches.reduce((a,b)=>a+b.p.length/3,0))shade=null
  let signs=new T.CanvasTexture(g.atlas);signs.flipY=false;signs.anisotropy=4
