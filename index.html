@@ -1,8 +1,14 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gali · Day &amp; Night</title>
+<link rel="preload" href="pavement.bin" as="fetch" crossorigin>
+<link rel="preload" href="direction.bin" as="fetch" crossorigin>
+<link rel="preload" href="irradiance.bin" as="fetch" crossorigin>
+<link rel="preload" href="surface.bin" as="fetch" crossorigin>
+<link rel="preload" href="occlusion.bin" as="fetch" crossorigin>
+<link rel="preload" href="contacts.bin" as="fetch" crossorigin>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#070e13;color:#f6efe2;font:14px/1.55 system-ui,sans-serif;overflow:hidden;user-select:none}
@@ -27,9 +33,10 @@ strong{font-weight:550;color:#a2dfd6}
 #loading{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;font-size:15px}
 #loading b{display:block;font:italic 50px Georgia,serif;margin-bottom:8px}
 @media(max-width:430px){button{padding:10px 8px;font-size:12px}}
+@media(max-width:400px){#mode{right:9px}#mode button{padding:10px 9px;font-size:13px}}
 </style>
 <canvas aria-label="Walk through five lanes. Use W A S D to move and drag to look around."></canvas>
-<div id="loading"><b>Gali</b>The Witching Hour · Headphones recommended</div>
+<div id="loading"><b>Gali</b>Loading the lanes…<br>Headphones recommended</div>
 <div id="mode" hidden role="group" aria-label="Time of day" title="Switch time of day (T)">
 <button id="day" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Day</button>
 <button id="night" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/></svg>Night</button>

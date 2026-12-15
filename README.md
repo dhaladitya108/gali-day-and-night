@@ -1,6 +1,6 @@
 # Gali · Day & Night
 
-[Play the public walk](https://gali-the-witching-hour.olivesycamore64.chatgpt.site/) · [Read the full prompt](reference-kit/Gali-Prompt.txt) · [Browse the reference kit](reference-kit/)
+[Play the public walk](https://gali-the-witching-hour.olivesycamore64.chatgpt.site/) · [Making of Gali](https://gali-the-witching-hour.olivesycamore64.chatgpt.site/making-of/) · [Read the full prompt](reference-kit/Gali-Prompt.txt) · [Browse the reference kit](reference-kit/)
 
 Explore five connected lanes in an old North Indian neighbourhood. Start in the dark passage, climb the shrine steps and emerge in the market. Press **T** anywhere to compare afternoon and midnight from the same spot.
 
@@ -58,7 +58,7 @@ node verify.mjs
 node pack.mjs
 ```
 
-Open `../Gali.html` in a WebGL 2 browser. The packer writes to the **parent directory** and replaces any existing file named `Gali.html` there. During development, you can also serve the repository root over HTTP and open `index.html`.
+Open `../Gali.html` in a WebGL 2 browser. The packer writes `Gali.html` and `Making of Gali.html` to the **parent directory**, replacing existing files with those names. Open the making-of page separately to compare the builds. Its **Enter the walk** link opens the walk. The walk has no link back to the comparison. During development, you can also serve the repository root over HTTP and open `index.html`.
 
 Night reuses the daylight bake as a dim blue moonlight approximation. Five suspended lamps join the six original lights. A depth-aware mist pass adds halos and a moving ground layer.
 
