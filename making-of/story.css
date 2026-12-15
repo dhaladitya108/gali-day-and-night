@@ -38,4 +38,4 @@ header span{padding-left:10px;font-size:.67rem}
 .github,.return{padding:9px 12px;font-size:.875rem}
 }
 @media(max-width:490px){header span{display:none}}
-@media(max-width:360px){.github svg{display:none}.github,.return{padding-inline:9px}header .wrap{gap:6px}}
+@media(max-width:360px){.brand{font-size:1.6rem}.github{gap:4px}.github,.return{padding-inline:9px}header .wrap{gap:6px}}
