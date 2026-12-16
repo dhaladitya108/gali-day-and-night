@@ -24,6 +24,13 @@ Our **C++ path tracer** follows light as it bounces between walls and paving. It
 
 Clone or download the repository and use it as a working example. If you’re using a coding agent, give it access to the checkout and describe the neighbourhood and experience you want to build. Start with the [source guide](#source-guide) to find the scene, rendering, and navigation code.
 
+### What made the visuals work
+
+1. **Set the scale and camera first.** Block out the lanes, door recesses and stair heights before tuning materials. Gali uses five fixed viewpoints so we can compare framing, lighting and material changes from the same camera. [Scene code](src/scene/) · [Camera presets](src/player/views.js)
+2. **Bake bounced light onto surfaces.** Our early 20 cm lighting grid missed details around doorways and stair edges. The offline C++ path tracer follows light as it bounces through the static scene and stores the result in a 1536 × 1536 lightmap. The browser samples that lightmap alongside directional lighting probes while you walk. This gives a static scene detailed indirect light without tracing paths on every frame. Press **G** in the walk to see what the baked lighting adds. [C++ tracer](tools/lighting/trace.cpp) · [Bake instructions](#rebuild-the-lighting-after-scene-edits)
+3. **Ground props with contact shading and local materials.** We bake extra occlusion where tyres meet the street and around fine geometry such as engine parts. Texture atlases and material settings distinguish dusty metal, worn paint and wet paving. Compare the early and current shuttered-shop views above to see these choices together. [Ground contact bake](tools/lighting/contacts.mjs) · [Fine-geometry occlusion bake](tools/lighting/occlusion.mjs) · [Material shaders](src/render/shaders.js)
+4. **Light both moods from the same camera.** Night uses a dim blue version of the daylight bake as a starting point, then adds pools of light under the lamps and depth-aware mist. Use **T** at a fixed viewpoint to judge whether steps, doorways and the path forward still read clearly in both modes. [Renderer](src/render/renderer.js) · [Lighting and mist shaders](src/render/shaders.js)
+
 ### Compare the five viewpoints
 
 These screenshots show the same five viewpoints in Day and Night mode. Press **1** through **5** in the walk to visit them.
