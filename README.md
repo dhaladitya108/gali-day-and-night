@@ -52,7 +52,7 @@ node tools/verify.mjs
 node tools/pack.mjs
 ```
 
-Open `../Gali.html` in a WebGL 2 browser. The packer writes `Gali.html` and `Making of Gali.html` to the **parent directory**, replacing existing files with those names. Open the making-of page separately to compare the builds. Its **Enter the walk** link opens the walk. The walk has no link back to the comparison. During development, you can also serve the repository root over HTTP and open `index.html`.
+Open `dist/Gali.html` in a WebGL 2 browser. The packer writes `Gali.html` and `Making of Gali.html` to the ignored `dist/` directory, replacing existing files with those names. Open the making-of page separately to compare the builds. Its **Enter the walk** link opens the walk. The walk has no link back to the comparison. During development, you can also serve the repository root over HTTP and open `index.html`.
 
 Night reuses the daylight bake as a dim blue moonlight approximation. Five suspended lamps join the six original lights. A depth-aware mist pass adds halos and a moving ground layer.
 
@@ -79,7 +79,7 @@ node tools/verify.mjs
 node tools/pack.mjs
 ```
 
-These commands compile the tracer and rebuild the six buffers in `assets/lighting/` after scene edits. The verification script checks buffer integrity, atlas sizes, obstacle and wall constraints, and guided walks from every camera at five simulation rates. The packer writes Gali.html to the parent directory.
+These commands compile the tracer and rebuild the six buffers in `assets/lighting/` after scene edits. The verification script checks buffer integrity, atlas sizes, obstacle and wall constraints, and guided walks from every camera at five simulation rates.
 
 ## Repository layout
 
@@ -94,6 +94,7 @@ These commands compile the tracer and rebuild the six buffers in `assets/lightin
 | `tools/lighting/` | Scene exporter, lighting bakers and C++ tracer |
 | `vendor/three/` | Vendored Three.js and its license |
 | `making-of/` | Comparison page and its media |
+| `references/` | Original project brief and five reference photos. The brief’s Day and Night folders live under `screenshots/`. |
 | `screenshots/` | Day and Night captures of the five viewpoints |
 
 `src/main.js` starts the renderer, navigation and audio.

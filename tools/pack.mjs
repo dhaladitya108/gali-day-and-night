@@ -1,4 +1,4 @@
-import {readFileSync as read,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync as read,writeFileSync} from 'node:fs'
 import {dirname, posix} from 'node:path'
 
 process.chdir(dirname(import.meta.dirname))
@@ -58,7 +58,8 @@ for(let [name,src] of sources){
 }
 await import(map['src/main.js'])
 </script>`
-writeFileSync('../Gali.html',read('index.html','utf8').replace(/<link rel="preload"[^>]*>\n/g,'').replace(/<script.*<\/script>/,()=>script))
+mkdirSync('dist', {recursive:true})
+writeFileSync('dist/Gali.html',read('index.html','utf8').replace(/<link rel="preload"[^>]*>\n/g,'').replace(/<script.*<\/script>/,()=>script))
 
 // Keep the comparison usable offline with the same one-way route as the site.
 const story=read('making-of/index.html','utf8')
@@ -66,4 +67,4 @@ const story=read('making-of/index.html','utf8')
  .replace('<link rel="stylesheet" href="story.css">',()=>'<style>'+read('making-of/story.css','utf8')+'</style>')
  .replace('<script src="story.js"></script>',()=>'<script>'+read('making-of/story.js','utf8')+'</script>')
  .replace(/src="([a-z-]+\.webp)"/g,(_,file)=>'src="data:image/webp;base64,'+read('making-of/'+file).toString('base64')+'"')
-writeFileSync('../Making of Gali.html',story)
+writeFileSync('dist/Making of Gali.html',story)
