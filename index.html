@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gali · Day &amp; Night</title>
+<title>Gali No. 6</title>
 <link rel="preload" href="assets/lighting/pavement.bin" as="fetch" crossorigin>
 <link rel="preload" href="assets/lighting/direction.bin" as="fetch" crossorigin>
 <link rel="preload" href="assets/lighting/irradiance.bin" as="fetch" crossorigin>
@@ -11,7 +11,16 @@
 <link rel="preload" href="assets/lighting/contacts.bin" as="fetch" crossorigin>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#070e13;color:#f6efe2;font:14px/1.55 system-ui,sans-serif;overflow:hidden;user-select:none}
+:root{
+ --ink:#f6efe2;
+ --ink-soft:#ede1ccc7;
+ --ink-muted:#d9cbb599;
+ --amber:#f0b264;
+ --amber-bright:#ffcb84;
+ --amber-ink:#1d1208;
+ --line:#f2e1c522;
+}
+body{margin:0;background:#070e13;color:var(--ink);font:14px/1.55 system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
 canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 aside{position:fixed;bottom:max(25px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);transition:opacity .6s;max-width:96vw}
@@ -24,19 +33,198 @@ aside.away{opacity:0;pointer-events:none}
 aside:focus-within{opacity:1;pointer-events:auto}
 nav,article{background:#151713d9;border:1px solid #ffffff28;backdrop-filter:blur(15px);box-shadow:0 8px 36px #0003}
 nav{display:flex;align-items:center;padding:5px;border-radius:28px;white-space:nowrap}
-button{font:500 13px system-ui;color:inherit;border:0;border-radius:30px;cursor:pointer;background:none;padding:10px 15px}
+button{font:500 13px system-ui,-apple-system,sans-serif;color:inherit;border:0;border-radius:30px;cursor:pointer;background:none;padding:10px 15px}
 button:hover,button:focus-visible{background:#ffffff26}
 #tour{background:#f1e7cf;color:#25221a;font-weight:600}
 article{position:absolute;width:330px;max-width:92vw;bottom:65px;left:50%;transform:translateX(-50%);padding:15px 20px;border-radius:15px}
 article div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff21}article div:last-child{border:0}
-strong{font-weight:550;color:#a2dfd6}
-#loading{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;font-size:15px}
-#loading b{display:block;font:italic 50px Georgia,serif;margin-bottom:8px}
-@media(max-width:430px){button{padding:10px 8px;font-size:12px}}
+article strong{font-weight:550;color:#a2dfd6}
+@font-face{font-family:Noto;font-weight:700;src:url(assets/fonts/noto.ttf)}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:300 600;font-display:swap;src:url(assets/fonts/fraunces.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-style:italic;font-weight:300 500;font-display:swap;src:url(assets/fonts/fraunces-italic.woff2) format('woff2')}
+[hidden]{display:none!important}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:#070e13;padding:24px;z-index:20}
+#loading b{font:700 18px/1 Noto,sans-serif;color:var(--amber);letter-spacing:.02em;text-shadow:0 2px 18px #f0a44840}
+#loading strong{display:block;font:400 clamp(44px,6.5vw,68px)/.95 Fraunces,Georgia,serif;font-variation-settings:'opsz' 144,'SOFT' 35;color:#f8f2e6;letter-spacing:-.025em;font-weight:400}
+#loading em{font-style:italic;font-weight:300;color:#f4be7a;font-size:.76em;margin-left:.08em}
+#loading span{font:350 15px/1.5 Fraunces,Georgia,serif;font-variation-settings:'opsz' 14;color:var(--ink-soft);margin-top:4px;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#screen{
+ position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;overflow:auto;
+ background:
+  radial-gradient(ellipse 68% 92% at 14% 50%,#070d11ec 0%,#081115bc 42%,#08111526 76%,transparent 100%),
+  linear-gradient(180deg,#060b0f4d 0%,transparent 18%,transparent 74%,#060b0fc4 100%);
+ padding:max(28px,env(safe-area-inset-top)) max(24px,6vw) max(22px,env(safe-area-inset-bottom));
+}
+#title{display:grid;grid-template-rows:1fr auto;min-height:100%;width:100%}
+#title .eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 18px}
+#title .eyebrow b{font:700 20px/1 Noto,sans-serif;color:var(--amber);letter-spacing:.01em;text-shadow:0 2px 18px #f0a4483d}
+#title h1{
+ font:400 clamp(68px,9.2vw,116px)/.88 Fraunces,Georgia,serif;
+ font-variation-settings:'opsz' 144,'SOFT' 35;
+ margin:0 0 22px;letter-spacing:-.03em;color:#f8f2e6;
+ text-shadow:0 10px 42px #00000070;
+}
+#title h1 em{
+ display:block;font-style:italic;font-weight:300;
+ font-size:.54em;line-height:1.06;letter-spacing:.005em;
+ color:#f4be7a;margin-top:4px;
+ text-shadow:0 4px 28px #f0a44836;
+}
+#title .premise{
+ font:350 15.5px/1.62 Fraunces,Georgia,serif;
+ font-variation-settings:'opsz' 14,'SOFT' 20;
+ max-width:346px;margin:0 0 34px;color:var(--ink-soft);text-wrap:pretty;
+}
+#title .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;padding-top:18px}
+#title .hints{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;font:400 12px/1.4 system-ui,-apple-system,sans-serif;color:#dfd3bfa8;letter-spacing:.015em}
+#title .hint{display:inline-flex;align-items:center;gap:6px}
+#title .keys{display:inline-flex;gap:3px}
+#title kbd{
+ display:inline-block;padding:2px 6px;border-radius:3px;
+ font:500 10.5px/1.25 system-ui,-apple-system,sans-serif;letter-spacing:.04em;
+ color:#f2e7d4cc;background:#0e161ab8;border:1px solid #f2e1c530;
+ box-shadow:inset 0 -1px 0 #00000059;
+}
+#title .sep{width:3px;height:3px;border-radius:50%;background:#f0b26470}
+#title .headphones{display:inline-flex;align-items:center;gap:6px;color:#e7dac4b5}
+#title .headphones svg{width:13px;height:13px;stroke:#f0b264d4;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#title details{position:relative;font:400 12px/1.6 system-ui,-apple-system,sans-serif;color:#d9cbb5a8}
+#title summary{
+ cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;
+ letter-spacing:.12em;text-transform:uppercase;font-size:10.5px;color:#dfd2bca3;
+ transition:color .18s ease;
+}
+#title summary::-webkit-details-marker{display:none}
+#title summary::after{content:'+';color:var(--amber);font-size:14px;line-height:1}
+#title details[open] summary::after{content:'−'}
+#title summary:hover,#title summary:focus-visible{color:var(--ink);outline:none}
+#title .credits-panel{
+ position:absolute;right:0;bottom:28px;width:min(330px,calc(100vw - 48px));
+ padding:14px 16px;border-radius:6px;background:#0b1114eb;
+ border:1px solid #f2e1c526;backdrop-filter:blur(16px);box-shadow:0 16px 40px #00000080;
+ color:#d9cbb5cc;font-size:12px;line-height:1.65;
+}
+#title a{color:#f4be7a;text-underline-offset:3px}
+#title a:hover{color:#ffd296}
+#screen:not([hidden]) #title .eyebrow{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+#screen:not([hidden]) #title h1{animation:rise .62s .06s cubic-bezier(.22,1,.36,1) both}
+#screen:not([hidden]) #title .premise{animation:rise .62s .14s cubic-bezier(.22,1,.36,1) both}
+#screen:not([hidden]) #title .menu{animation:rise .62s .22s cubic-bezier(.22,1,.36,1) both}
+#screen:not([hidden]) #title .foot{animation:rise .55s .3s cubic-bezier(.22,1,.36,1) both}
+#pause,#list{margin:auto 0;width:min(440px,100%)}
+#pause h2,#list h2{font:400 clamp(44px,6vw,58px)/1 Fraunces,Georgia,serif;font-variation-settings:'opsz' 96,'SOFT' 30;margin:0 0 22px;letter-spacing:-.025em;color:#f8f2e6}
+#pause button,#pause label,#list button{
+ display:block;width:260px;padding:13px 18px;margin:9px 0;text-align:left;
+ border:1px solid #f2e1c536;font:500 14.5px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.025em;
+ border-radius:3px;background:#0e161ab8;color:#f3eadc;
+ transition:color .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease;
+}
+#pause button:hover,#pause button:focus-visible,#list button:hover,#list button:focus-visible{
+ border-color:#f0b2648c;color:var(--amber-bright);background:#141e24d6;outline:none;
+}
+#pause .primary,#list .primary{
+ background:linear-gradient(180deg,#f3bb72,#e09f50);color:var(--amber-ink);
+ border-color:#f4c68570;font-weight:600;
+ box-shadow:inset 0 1px 0 #ffe9c88c,0 8px 24px #e89c402c;
+}
+#pause .primary:hover,#pause .primary:focus-visible,#list .primary:hover,#list .primary:focus-visible{
+ background:linear-gradient(180deg,#ffcb82,#eca956);color:#180e05;border-color:#ffda9f99;
+}
+#speed{display:block;margin:10px 0 2px;width:100%;accent-color:var(--amber)}
+#list{width:min(980px,100%);margin:auto;background:#0b1114f0;border:1px solid #f2e1c522;border-radius:6px;padding:clamp(22px,4vw,36px);backdrop-filter:blur(18px);box-shadow:0 24px 60px #00000080}
+#list b{display:block;font:700 20px/1.35 Noto,sans-serif;color:var(--amber);margin:0 0 10px}
+#list p{font:350 17px/1.5 Fraunces,Georgia,serif;color:var(--ink-soft);margin:0 0 22px;font-variant-numeric:tabular-nums}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:20px}
+#cards div{padding:12px 10px;background:#ffffff08;border:1px solid #f2e1c514;border-radius:3px;min-height:66px;color:#9d9a92;text-align:center;font-size:13px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#cards span{display:block;color:var(--amber);font:600 10.5px/1 system-ui,-apple-system,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#list button{display:inline-block;width:auto;min-width:160px;text-align:center;margin-right:10px}
+@media(max-width:720px){
+ #title .sep{display:none}
+}
+@media(max-width:600px){
+ #screen{padding:max(24px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#070d1188 0%,#081115bf 52%,#060b0fe8 100%)}
+ #title h1{font-size:66px;margin-bottom:16px}
+ #title .eyebrow{margin-bottom:14px}
+ #title .premise{font-size:15px;margin-bottom:26px}
+ #title .foot{flex-direction:column;align-items:flex-start;gap:12px}
+ #title .credits-panel{left:0;right:auto;width:min(310px,calc(100vw - 44px))}
+}
+@media(max-height:680px){
+ #screen{padding-block:16px}
+ #title .eyebrow{margin-bottom:10px}
+ #title h1{font-size:clamp(52px,10vh,78px);margin-bottom:12px}
+ #title .premise{font-size:14.5px;line-height:1.5;margin-bottom:18px}
+ #title .foot{padding-top:12px}
+}
+@media(max-width:430px){aside button{padding:10px 8px;font-size:12px}}
 @media(max-width:400px){#mode{right:9px}#mode button{padding:10px 9px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){
+ #screen:not([hidden]) #title .eyebrow,
+ #screen:not([hidden]) #title h1,
+ #screen:not([hidden]) #title .premise,
+ #screen:not([hidden]) #title .menu,
+ #screen:not([hidden]) #title .foot,
+ #loading span{animation:none}
+}
 </style>
+<link rel="stylesheet" href="src/ui/home.css">
+<main id="screen" hidden>
+<section id="title">
+<div class="hero">
+<div class="eyebrow"><b lang="hi">गली नं. ६</b></div>
+<h1>Gali<em>No. 6</em></h1>
+<button id="play">Play<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+<p class="premise">Mum sent you out for tea leaves this morning. The market is five minutes away. But every time you pass the same door, hours slip by.</p>
+<div class="menu">
+<button id="explore">
+<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.5 7.5-2.7 6.3-6.3 2.7 2.7-6.3Z"/></svg>
+Explore
+</button>
+<button id="found">
+<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h4"/></svg>
+Found List <span id="found-count">0 / 29</span>
+</button>
+</div>
+</div>
+<div class="foot">
+<div class="hints">
+<span class="hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> walk</span>
+<span class="hint"><kbd>Shift</kbd> run</span>
+<span class="hint"><kbd>Esc</kbd> pause</span>
+<span class="sep" aria-hidden="true"></span>
+<span class="headphones"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>Headphones recommended</span>
+</div>
+<details><summary>Credits</summary>
+<div class="credits-panel">
+<a href="https://sketchfab.com/3d-models/0972e51c873e4956a5da30e7668cd5d5" target="_blank" rel="noopener">Dog walk</a> by 周芸儀 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br>
+Optimized by paprika3D. Pose, motion and coat adapted for Gali.<br>
+People by Microsoft Rocketbox via Avatar Studio · MIT<br>
+Typefaces: Fraunces &amp; Noto Sans Devanagari · OFL
+</div>
+</details>
+</div>
+</section>
+<section id="pause" hidden>
+<h2>Paused</h2>
+<button class="primary" id="resume">Resume</button>
+<button id="volume">Sound on</button>
+<label>Mouse speed<input id="speed" type="range" min="20" max="200" value="100"></label>
+<button id="quit">Quit to title</button>
+</section>
+<section id="list" hidden>
+<b id="errand" hidden>The shopkeeper hands you the tea. “Weren’t you here this morning?”</b>
+<h2>Found List</h2>
+<p id="total"></p>
+<div id="cards"></div>
+<button class="primary" id="again">Play again</button>
+<button id="back">Back to title</button>
+</section>
+</main>
+
 <canvas aria-label="Walk through five lanes. Use W A S D to move and drag to look around."></canvas>
-<div id="loading"><b>Gali</b>Loading the lanes…<br>Headphones recommended</div>
+<div id="loading"><b lang="hi">गली नं. ६</b><strong>Gali<em>No. 6</em></strong><span>Just a five-minute walk to the market…</span></div>
 <div id="mode" hidden role="group" aria-label="Time of day" title="Switch time of day (T)">
 <button id="day" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Day</button>
 <button id="night" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/></svg>Night</button>
@@ -54,7 +242,7 @@ strong{font-weight:550;color:#a2dfd6}
 <div>Full screen <strong>F</strong></div>
 <div>Touch <strong>Move left · Look right</strong></div>
 </article>
-<nav><button id="tour">▶　Walk route</button><button id="sound">Sound off</button><button id="help">Controls</button><button id="full" aria-label="Full screen">⛶</button></nav>
+<nav><button id="return">Title</button><button id="tour">▶　Walk route</button><button id="sound">Sound off</button><button id="help">Controls</button><button id="full" aria-label="Full screen">⛶</button></nav>
 </aside>
 <script type="module" src="./src/main.js"></script>
 </html>

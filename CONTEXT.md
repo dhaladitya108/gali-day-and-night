@@ -53,7 +53,7 @@ _Avoid_: Companion, pet, NPC
 ## The end
 
 **Market**:
-The destination: the night market at the top of the steps, warm with lamps and people, where Mum has sent the player to buy something before the shop shuts. It is reached after the last Gali Number, and reaching it ends Play.
+The destination: the night market at the top of the steps, warm with lamps and people, where the player finally finds the tea leaves Mum asked for that morning. It is reached after the last Gali Number, and reaching it ends Play.
 _Avoid_: Home, exit, ending, win screen
 
 **Found List**:

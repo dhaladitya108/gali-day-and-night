@@ -64,19 +64,28 @@ export function build(g){
   }
  }
  lane(4)
- rod([.95,6.87,7.19],[.36,6.87,7.19],.043,iron)
- rod([.36,6.87,7.19],[.36,6.87,8.1],.03,iron)
+ const rail=5.34,span=6.75
+ rod([1.4,rail,span],[-1.4,rail,span],.028,iron)
+ rod([.79,rail,span],[1.36,rail+.48,span],.02,iron)
  for(let j=0;j<3;j++){
  let x=-1.22+j*.073
  line([[x,.043,0],[x,.043,3.9],[x,.23,4.04],[x,2.03,8.68],[x,2.03,13.96]],.03,iron,'rust')
  }
- // Loose saffron banner from an upstairs railing
+ g.mark("banner",()=>{
+ // Face the approach to the steps. Folds deepen below the fixed top hem.
+ function cloth(i,j){
+  const v=j/20,u=i/14
+  return [(u-.5)*1.32-.08*v*v,
+   rail-1.78*v-.06*v*Math.sin(Math.PI*u)+.03*v*Math.sin(i*1.6),
+   span-v*(.19+.07*Math.sin(i*1.34+v)+.04*Math.cos(j*.43))]
+ }
  for(let i=0;i<14;i++)for(let j=0;j<20;j++){
- let pt=(u,v)=>[(.14+.42*Math.exp(-v*.32))-.105*Math.sin(.58*v)-.063*Math.sin(.93*u+.21*v),6.82-.133*v+.052*Math.cos(u),7.14+.061*u-.046*v]
- tri(pt(i,j),pt(i+1,j),pt(i,j+1),0xf98609,'fabric')
- tri(pt(i+1,j+1),pt(i+1,j),pt(i,j+1),0xffa611,'fabric')
+  const color=i===0||i===13||j===1||j===18?0xffb12b:0xf56309
+  tri(cloth(i,j),cloth(i+1,j),cloth(i,j+1),color,'fabric')
+  tri(cloth(i+1,j+1),cloth(i,j+1),cloth(i+1,j),color,'fabric')
  }
 
+ })
  // Patched masonry returns and old fuse boxes beside the shutters
  lane(3)
  for(const [s,z,w,h] of [[1,2.42,.58,2.93],[-1,3.48,.54,3.63],[1,7.68,.46,3.31],[-1,10.42,.67,3.91]]){

@@ -19,12 +19,14 @@ out vec4 data;
 out vec3 pos,N;
 out vec2 tex;
 void main(){
- chart=bakedUV;openness=access;pos=position;N=normal;data=tint;tex=uv;
- gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
+ chart=bakedUV;openness=access;pos=(modelMatrix*vec4(position,1.)).xyz;N=mat3(modelMatrix)*normal;data=tint;tex=uv;
+ gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
 }`
 const shadow=shared+`
-uniform bool night;
-uniform vec3 lights[11],flux[11];
+uniform bool night,playing,closedGate,fromGate;
+uniform vec3 grade;
+uniform float evening;
+uniform vec3 lights[15],flux[15];
 float current(int i,float t){
  float phase=t+float(i)*11.7;
  float dip=pow(max(0.,sin(phase*1.41)*cos(phase*.79)),8.);
@@ -158,6 +160,25 @@ void main(){
  }
  base*=al*(.77+.47*mott);
  ht=dot(al,vec3(.28,.55,.17))+.068*fine+relief;
+ }else if(k==19){
+  base*=.94+.12*fine;
+  rough=.96;
+ }else if(k==18){
+  base*=.96+.08*fine;
+  rough=.9;
+ }else if(k==17){
+  vec3 fur=texture(signs,tex).rgb;
+  // The side projection includes white background along the dorsal seam.
+  float seam=smoothstep(.28,.82,fur.b)*smoothstep(.12,.72,n.y);
+  base=mix(fur,vec3(.76,.48,.24),seam)*(.86+.18*fine);
+  rough=.95;
+ }else if(k==16){
+  vec4 skin=texture(signs,tex);
+  if(skin.a<.43)discard;
+  // Preserve skin and hair tones while varying the fabric across the crowd.
+  float cloth=1.-smoothstep(.06,.23,skin.r-skin.g);
+  base=skin.rgb*mix(vec3(.89,.76,.67),base,cloth);
+  rough=.86;
  }else if(k==15){
  vec4 signTex=texture(signs,tex);if(signTex.a<.45)discard;
  base=signTex.rgb*(.67+.57*mott);
@@ -194,6 +215,21 @@ void main(){
  }
  if(k==8||k==11||k==10)base*=.67+.38*mott+.19*fine;
  }
+ // The covered Entry has its own warm lanterns, independent of street lamps.
+ bool gateStone=closedGate&&p.x>11.04&&p.x<16.06&&abs(p.z+51.)<1.01&&p.y<4.73;
+ if(playing&&(gateStone||(p.z>2.89&&p.y<2.81))){
+  if(k==13){pixel=vec4(3.8,1.65,.37,1.);return;}
+  vec3 lampPos=vec3(p.x<0.?-1.:1.,2.2,clamp(round((p.z-7.5)/3.41),-1.,1.)*3.41+7.5);
+  if(gateStone)lampPos=vec3(p.x>14.34?15.13:13.55,4.12,-51.);
+  else if(p.x<0.&&p.z>5.01&&p.z<6.71)lampPos.z=5.92;
+  vec3 offset=lampPos-p;
+  float pool=(.34+.66*max(0.,dot(n,normalize(offset))))/(.75+dot(offset,offset));
+  vec3 glow=vec3(1.,.54,.19)*pool+vec3(.056,.046,.045);
+  pixel=vec4(pow(base,vec3(1.65))*glow*(night?2.4:1.25),1.);
+  return;
+ }
+ if(playing&&k==15&&p.z> -2.5){pixel=vec4(pow(base,vec3(2.2))*(night?.24:.087),1.);return;}
+
  if(k==13&&!night){pixel=vec4(base*4.6*(.98+.02*sin(clockTime*13.)),1.);return;}
  if(k==13){pixel=vec4(base*(p.x>16.?vec3(.55,1.58,1.18):vec3(5.,1.9,.61))*current(p.x>16.?2:p.x>4.?5:4,clockTime),1.);return;}
  float puddle=0.,film=0.;
@@ -274,9 +310,17 @@ void main(){
  ambient=mix(ambient*.72,directional*.89+sky*.21,chartWeight);
  ambient+=vec3(.012,.016,.025)*accessSky;
  ambient=mix(sky*.48+vec3(.004,.005,.007),ambient,bounceScale);
- if(night)ambient=dot(ambient,vec3(.28,.57,.15))*vec3(.055,.127,.207);
- if(night)sun=dot(sun,vec3(.3,.6,.1))*vec3(.042,.122,.209);
+ if(night)ambient=dot(ambient,vec3(.28,.57,.15))*mix(vec3(.055,.127,.207),vec3(.65,.36,.32),evening);
+ if(night)sun=dot(sun,vec3(.3,.6,.1))*mix(vec3(.042,.122,.209),vec3(1.2,.52,.25),evening);
  vec3 albedo=pow(max(base,vec3(.001)),vec3(2.15));
+ // Soft fill under the shop awning keeps bare skin legible at night.
+ if(k==15&&n.y>.95&&night)ambient+=vec3(.085,.076,.063);
+ if(k==18)ambient+=night?vec3(.053,.061,.073):vec3(.085,.079,.07);
+ // Thin petals transmit some light through their back faces.
+ if(k==19){
+  nl=max(nl,-.48*dot(l,bn));
+  ambient+=night?vec3(.095,.061,.026):vec3(.17,.12,.055);
+ }
  vec3 lit=albedo*(ambient+vis*sun*nl);
  float m=rough*rough,m2=m*m;
  float D=m2/max(.0001,pow(nh*nh*(m2-1.)+1.,2.));
@@ -305,7 +349,7 @@ void main(){
  // Very thin shutter slats have solid backing and share a continuous surface.
  if(k==6)lit*=.87+.13*openness;
  else lit*=mix(k==10?.46:.22,1.,pow(openness,1.28));
- for(int i=0;i<11;i++){
+ for(int i=0;i<15;i++){
  vec3 d=lights[i]-p;float rr=dot(d,d);
  if(!night){
   if(i>=6)break;
@@ -341,6 +385,7 @@ in vec2 st;
 uniform highp sampler2D colorTex,depthTex,eye;
 uniform mat4 invVP,previous;
 uniform vec3 origin;
+uniform vec2 blink;
 uniform vec2 res;
 uniform float clockTime;
 out vec4 pixel;
@@ -349,6 +394,29 @@ vec3 world(vec2 q){
  q=(floor(q*res)+.5)/res;
  vec4 p=invVP*vec4(q*2.-1.,texture(depthTex,q).r*2.-1.,1.);
  return p.xyz/p.w;
+}
+// In both covered passages, nearby stone stays visible while distant
+// openings disappear in the dark. Use local coordinates at the seam.
+vec3 finishLane(vec3 rgb,vec3 p,float d){
+ if(!playing)return rgb;
+ rgb*=grade;
+ // Dim the baked spill only in the pool around the blinking fixture.
+ if(blink.y>0.){
+  float along=p.x>2.05?51.+p.x:-p.z;
+  rgb*=1.-.69*blink.y*(1.-smoothstep(1.1,4.2,abs(along-blink.x)));
+ }
+ // Only mask the mismatched distant openings during the Gate transfer.
+ bool gate=origin.x>10.8;
+ float cover=gate?(closedGate?smoothstep(11.45,13.45,origin.x):0.):
+  (fromGate?smoothstep(5.,7.4,origin.z)*(1.-smoothstep(7.65,10.,origin.z)):0.);
+ if(cover<=0.)return rgb;
+ // Keep the masonry visible. Warm haze hides just the far end, with
+ // a brighter opening at eye level to lead the player through the arch.
+ vec3 ray=normalize(p-origin);
+ if(gate)ray=ray.zyx;
+ float beam=exp(-8.*ray.x*ray.x-4.*(ray.y-.12)*(ray.y-.12));
+ vec3 haze=vec3(.26,.155,.082)+beam*vec3(.31,.23,.125);
+ return mix(rgb,haze,cover*smoothstep(1.78,2.38,d));
 }
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
@@ -392,7 +460,7 @@ void main(){
  if(!night){
  if(d>=67.)rgb=vec3(2.72,3.07,3.45);
  float dark=1.-smoothstep(7.,13.,-origin.z);
- float mist=1.-exp(-d*(.00112+.005*dark)*smoothstep(.2,11.,d));
+ float mist=1.-exp(-d*(.00112+.005*dark+.018*max(0.,grade.b-1.))*smoothstep(.2,11.,d));
  vec3 haze=mix(vec3(.43,.47,.53),vec3(.085,.107,.191),dark);
  rgb=mix(rgb,haze,mist);
  float scatter=0.,len=min(d,20.);
@@ -415,9 +483,9 @@ void main(){
  rgb=mix(rgb,rgb*vec3(.95,.932,.937)+vec3(.018,.049,.043),alley);
  rgb*=mix(vec3(1.),vec3(1.054,1.092,.97),smoothstep(12.,18.,origin.x));
  rgb=rgb*vec3(.98,.975,.94)+vec3(.018,.019,.025)+(g-.5)*.022;
- pixel=vec4(rgb,1.);return;
+ pixel=vec4(finishLane(rgb,p,d),1.);return;
  }
- if(d>=67.)rgb=vec3(.019,.043,.085)*(.8+.21*sin(ray.x*14.+ray.z*6.+clockTime*.028));
+ if(d>=67.)rgb=mix(vec3(.019,.043,.085),vec3(1.18,.48,.32),evening)*(.8+.21*sin(ray.x*14.+ray.z*6.+clockTime*.028));
  // Layered cold ground mist and scattering around each actual light source.
  float scatter=0.,len=min(d,24.),fog=0.;
  for(int i=0;i<24;i++){
@@ -430,7 +498,7 @@ void main(){
  }
  rgb=mix(rgb,vec3(.015,.042,.056),1.-exp(-len*(.019+.004*fog)));
  rgb+=vec3(.23,.56,1.)*scatter*len*.0001;
- for(int i=0;i<11;i++){
+ for(int i=0;i<15;i++){
   vec3 toLight=lights[i]-origin;
   float t=clamp(dot(toLight,ray),0.,d);
   vec3 offset=toLight-t*ray;
@@ -445,7 +513,7 @@ void main(){
  rgb=pow(aces(rgb),vec3(.4545));
  rgb=mix(vec3(dot(rgb,vec3(.27,.63,.10))),rgb,.83);
  rgb+=vec3(.006,.009,.015)+(g-.5)*.027;
- pixel=vec4(rgb,1.);
+ pixel=vec4(finishLane(rgb,p,d),1.);
 }`
 export const adapt=`
 in vec2 st;

@@ -1,0 +1,31 @@
+<style>
+#lab{position:fixed;inset:12px 0 auto;margin:auto;width:fit-content;max-width:96vw;background:#071015ed;border:1px solid #e7b57670;border-radius:16px;padding:10px;text-align:center;color:#fff2dd}
+#lab div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+#lab strong{font:500 18px Fraunces,serif;color:#ffcb84;padding:0 8px}
+#lab button,#lab select{font:500 14px system-ui;border-radius:9px;padding:9px;background:#223038;color:inherit;border:1px solid #ffffff35;cursor:pointer}
+#lab select{max-width:74vw}
+#lab button:hover,#lab #next{background:#f9c379;color:#25190c}
+#lab #fast[aria-pressed=true]{background:#ffce82;color:#231609;border-color:#ffe0ab}
+#lab output{display:block;margin-top:6px;font-size:13px}
+@media(max-width:1100px){
+ #lab strong{display:none}
+ #lab button,#lab select{font-size:13px;padding:7px}
+ #lab select{max-width:26vw}
+}
+</style>
+<canvas aria-label="Test lane"></canvas>
+<section id="lab" hidden>
+<div>
+<strong>Test lane</strong>
+<select id="sample" aria-label="Scenario"></select>
+<select id="time" aria-label="Time of day"></select>
+<button id="prev">← Previous</button>
+<button id="reset">Restart</button>
+<button id="next">Next →</button>
+<button id="compare" hidden>Show saffron</button>
+<button id="fast" aria-pressed="false">5× speed</button>
+<button id="audio">Sound off</button>
+</div>
+<output id="hint"></output>
+</section>
+<div id="loading">Loading test lane…</div>

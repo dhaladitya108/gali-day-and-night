@@ -190,24 +190,34 @@ export function build(g) {
     })
   }
   function poster(x,y,w=.46,blue=false){
-    sign(x,y,-.017,w,w*1.27,0,(c,a,b)=>{
+    function paint(c,a,b,mirrored=false){
       const col=blue?'#174d72':'#bd3622'
       c.fillStyle='#e9cf99';c.fillRect(0,0,a,b)
       c.fillStyle=col;c.fillRect(29,29,a-58,b-58)
       c.textAlign='center';c.fillStyle='#ffda54'
+      // P2 mirrors the text only. Keep the central symbol and wear intact.
+      const lettering=()=>{
+        c.save()
+        if(mirrored){c.translate(a,0);c.scale(-1,1)}
+      }
+      lettering()
       c.font='bold 110px sans-serif';c.fillText(blue?'शिक्षा केन्द्र':'श्री राम कथा',a/2,170,a*.86)
       c.fillStyle='#ffedd3';c.font='bold 54px sans-serif'
       c.fillText(blue?'कक्षा ६ से १२ तक':'श्री काशी धर्म सभा',a/2,258)
+      c.restore()
       c.fillStyle='#e69339';c.beginPath();c.arc(a*.5,b*.52,185,0,P*2);c.fill()
       c.fillStyle='#73301d';c.font='bold 253px serif';c.fillText(blue?'अ':'ॐ',a*.5,b*.62)
+      lettering()
       c.fillStyle='#ffefd5';c.font='bold 64px sans-serif'
       c.fillText(blue?'प्रवेश प्रारम्भ':'सोमवार, २३ मार्च',a/2,b-182)
       c.font='bold 51px sans-serif';c.fillText(blue?'गणित • विज्ञान • अंग्रेजी':'समय सायं ५ से ७ बजे',a/2,b-89)
+      c.restore()
       for(let i=0;i<480;i++)c.clearRect(i*177.22%a,i*127.63%b,i%13,i%7)
-    })
+    }
+    const repaint=sign(x,y,-.017,w,w*1.27,0,paint)
+    return mirrored=>repaint((c,a,b)=>paint(c,a,b,mirrored))
   }
   g.lane(1)
-  box(0,3,-3.1,2.4,6,.24,concrete,'concrete')
   for(let s of [-1,1]){
     const color=s<0?white:0xbbab98
     const mat=s<0?'tile':'plaster'
@@ -236,7 +246,7 @@ export function build(g) {
     slab(0,-.06,1.64,3.27,0x88dadf)
     gate(1.31,2.34,1)
     g.light(.29,1.74,-.86,0x9ce3ff,1.84)
-    group(.286,1.46,-.139,0,()=>poster(0,0,.53))
+    group(.286,1.46,-.139,0,()=>{g.kathaPoster=poster(0,0,.53)})
     sill(0,2.57,1.82,.34)
   })
   for(let s of [-1,1]){
@@ -295,14 +305,25 @@ export function build(g) {
       face(s,2.05+delta,(b+a)/2,()=>{
         let lintel=2.17+R()*.56, reveal=.51+R()*.61, height=lintel+.4+R()*.43
         slab(0,-.07,w,height+.08,col)
-        group((R()-.5)*(reveal-.45),0,-R()*.041,0,()=>shutter(w-reveal,lintel,select([0xefe2d3,0xbbaf9f,0xb3bfc1,0x8f9178,0x645b51,0x729895])))
+        g.mark("shutter"+s+":"+j,()=>group((R()-.5)*(reveal-.45),0,-R()*.041,0,()=>shutter(w-reveal,lintel,select([0xefe2d3,0xbbaf9f,0xb3bfc1,0x8f9178,0x645b51,0x729895]))))
         if(j%3===1){
           band(0,lintel+.29,w-.56,.286,.08,0x3e5949)
-          sign(0,lintel+.29,-.085,w-.58,.27,0,(c,W,H)=>{
+          // Painted shutter panel below the hanging cables and roller housing.
+          if(s===-1&&j===1){
+            g.mark('lettering-1:1',()=>sign(0,1.22,-.14,2.34,.68,0,(c,W,H)=>{
+              c.fillStyle='#123f3b';c.fillRect(0,0,W,H)
+              c.strokeStyle='#f3bd64';c.lineWidth=6;c.strokeRect(9,9,W-18,H-18)
+              c.textAlign='center';c.fillStyle='#fff2cb'
+              c.font='700 88px Noto, sans-serif'
+              c.fillText('काशी मशीन वर्क्स',W/2,115,W-66)
+              c.fillStyle='#ffd184';c.font='bold 49px sans-serif'
+              c.fillText('KASHI MACHINE WORKS',W/2,183,W-72)
+            }))
+          }else g.mark("lettering"+s+":"+j,()=>sign(0,lintel+.29,-.085,w-.58,.27,0,(c,W,H)=>{
             c.textAlign='center';c.fillStyle='#e7dba1';c.font='bold '+H*.77+'px serif'
             c.fillText(s===1?'गुप्ता ऑटो पार्ट्स':'काशी मशीन वर्क्स',W*.5,H*.8,W*.96)
             for(let n=0;n<390;n++)c.clearRect(n*7893.72%W,n*1264.3%H,n%13,n%5)
-          })
+          }))
         }
         band(0,.023,w-.29,.071,.178,0x9a9289,'stone')
         band(w*.5-.18,height/2,.31,height,.09+R()*.133,col,'plaster')

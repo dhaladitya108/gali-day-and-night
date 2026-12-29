@@ -33,7 +33,13 @@ export function build(g){
  let W=[0,.88,1.62,2.05,1.35,3.1][i],L=[0,12,15,22.55,14,23][i],k=i===3?2:1
  for(let s of [-1,1]){
  let X=s*(W-.12)
- for(let z=.2;z<L;z+=2.7+R()*4){
+ for(let station=.2;station<L;station+=2.7+R()*4){
+ // Keep drains on the jambs beside the lettered shutter and open shop.
+ let z=station
+ if(i===3&&s===-1){
+  if(station>4.3&&station<6.8)z=4.02
+  if(station>18.66&&station<21.71)z=18.55
+ }
  let h=floor(z),r=.032+.038*R(),c=R()<.65?0xbcb4a4:0x625a4f
  if(i===1&&s<0&&z>2&&z<5.5)continue
  line([[X,h,z],[X,h+3,z],[X-.13*s,h+3.27,z],[X-.13*s,h+6.9,z]],r,c,'rust',10)

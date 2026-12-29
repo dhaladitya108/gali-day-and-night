@@ -169,6 +169,26 @@ function steam(ctx) {
   });
 }
 
+// Times of the knocks in the bucket recording: handle down, up, down...
+const strokes=[.16,.63,.99,1.48,1.83,2.32,2.67,3.14,3.5,3.94,4.3,4.78,5.14,5.57,5.92,6.34,
+  6.7,7.12,7.47,7.89,8.25,8.68,9.03,9.45,9.77,10.21,10.55,10.95,11.27,11.69,12,12.35,
+  12.78,13.19,13.53,13.95,14.29,14.7,15.04,15.35,15.82,16.22,16.57,17,17.34,17.75,18.11];
+// The bucket fills once, then the full part repeats.
+const full=10.45, end=18.01;
+const bucketTime=t=>t<end?t:full+(t-end)%(end-full);
+// Handle height from 0 (down) to 1 (up), in step with the recording.
+export function handleAt(t) {
+  const p=bucketTime(t), i=strokes.findIndex(s=>s>p), from=strokes[i-1]??-.3;
+  const u=.5-.5*cos(PI*(p-from)/(strokes[i]-from));
+  return i%2?u:1-u;
+}
+
+// Point a sound at an offset from the player: x right, y up, z down the lane.
+function aim(panner,x,y,z,w) {
+  const r=Math.hypot(x,y,z),c=cos(w.yaw),s=sin(w.yaw);
+  panner.setPosition((x*c-z*s)/r,y/r,-(x*s+z*c)/r);
+}
+
 export class Sound {
   constructor() {
     this.night=true;
@@ -178,6 +198,78 @@ export class Sound {
     this.next={steam:0,bell:0,whisper:.42,lament:3.8};
     this.left=1;
     this.stride=.31;
+  }
+  setTime(value){
+    this.time=value
+    this.setNight(value>=2)
+    this.next.street=0
+  }
+  stopCues(){
+    for(const gain of this.cues??[])gain.gain.setTargetAtTime(0,this.ctx.currentTime,.025)
+    this.cues=[]
+    this.haunting=null
+    this.stopBucket()
+  }
+  stopBucket(){
+    if(!this.pouring)return
+    const {source,gain}=this.pouring,t=this.ctx.currentTime
+    gain.gain.setTargetAtTime(0,t,.025)
+    source.stop(t+.2)
+    this.pouring=null
+  }
+  // Call each frame with seconds since the pumping began.
+  pour(time,w){
+    if(!this.ctx||!this.bucket)return
+    const ctx=this.ctx,t=ctx.currentTime
+    // Restart in the right place after a pause.
+    if(this.pouring&&abs(t-this.pouring.began-time)>.3)this.stopBucket()
+    if(!this.pouring){
+      const source=ctx.createBufferSource(),panner=ctx.createPanner(),gain=ctx.createGain()
+      source.buffer=this.bucket
+      source.loop=true
+      source.loopStart=full
+      source.loopEnd=end
+      panner.panningModel='HRTF'
+      gain.gain.value=0
+      source.connect(panner);panner.connect(gain);gain.connect(this.room)
+      source.start(t,bucketTime(time))
+      this.pouring={source,panner,gain,began:t-time}
+    }
+    const {panner,gain}=this.pouring
+    const x=.51-w.x,z=16.41-w.z,r=Math.hypot(x,1.2,z)
+    aim(panner,x,-1.2,z,w)
+    gain.gain.setTargetAtTime(.95/(1+(r/2.2)**2)*clamp((6.5-r)/2),t,.06)
+  }
+  cue(name,volume=.5,delay=0){
+    if(!this.ctx||this.muted)return
+    const buffer=name==='step'?this.shoes.stone[1]:this.samples[name]
+    this.cues??=[]
+    this.cues.push(this.source(buffer,volume,-.26,name==='step'?.82:1,false,this.room,delay))
+  }
+  haunt(range){
+    if(!this.ctx||this.muted||!this.apparition)return
+    if(!this.haunting){
+      this.haunting=this.source(this.apparition,.56,0,.94)
+      this.cues??=[]
+      this.cues.push(this.haunting)
+    }
+    this.haunting.gain.setTargetAtTime(.56+.42*clamp(1-range/8),this.ctx.currentTime,.06)
+  }
+  call(w){
+    if(!this.ctx||this.muted||!this.mum)return
+    const source=this.ctx.createBufferSource(),gain=this.ctx.createGain()
+    const panner=this.caller=this.ctx.createPanner()
+    source.buffer=this.mum
+    panner.panningModel='HRTF'
+    this.hearCall(w)
+    gain.gain.value=.4
+    this.cues??=[]
+    this.cues.push(gain)
+    source.connect(panner);panner.connect(gain);gain.connect(this.room);source.start()
+  }
+  // Mum stays at the passage start while the player turns.
+  hearCall(w){
+    if(this.caller)aim(this.caller,-w.x,0,min(-1,-w.z),w)
   }
   setNight(night) {
     this.night=night;
@@ -223,6 +315,18 @@ export class Sound {
     this.nightBus.gain.value=this.night?1:0;
     this.dayBus.gain.value=this.night?0:1;
     this.samples={steam:steam(ctx),whisper:whisper(ctx,441),lament:lament(ctx),bell:bell(ctx)};
+    const load=(name,url)=>fetch(url).then(r=>r.arrayBuffer()).then(data=>ctx.decodeAudioData(data))
+      .then(buffer=>this[name]=buffer).catch(console.error)
+    load('bucket','assets/audio/bucket.mp3')
+    load('apparition','assets/audio/apparition.mp3')
+    load('mum','assets/audio/mum.mp3')
+    const noise=rand(974)
+    const fx=(duration,fn)=>sample(ctx,duration,t=>fade(t,.016,duration,.16)*fn(t))
+    const tone=(f,t)=>sin(TAU*f*t)
+    this.samples.clang=fx(1.5,t=>(tone(144,t)+tone(329,t)+tone(801,t)+noise()-.5)*exp(-4*t)*.45)
+    this.samples.buzz=fx(2,t=>.31*Math.sign(tone(94,t))*(.8+.2*sin(24*t)))
+    this.samples.bird=fx(1.5,t=>sin(14500*t+68*sin(21*t))*max(0,sin(21*t))**3)
+    this.samples.scooter=fx(3,t=>.4*sin(653*t+95*sin(3*t))+.26*tone(213,t))
     this.wind=this.source(night(ctx),.24,0,1,true,this.nightBus);
     this.crowds=[];
     for(let i=0;i<2;i++)setTimeout(()=>{
@@ -267,9 +371,17 @@ export class Sound {
     smooth(this.far.frequency,1560-530*tunnel+860*market);
     smooth(this.wind.gain,.23+.095*steps+.055*tunnel);
     if(this.muted)return;
-    if(!this.night){
+    if(this.time!=null&&t>=this.next.street){
+      if(this.time===0)this.cue(['bird','steam','scooter'][Math.floor(r()*3)],.085)
+      if(this.time===2)this.cue('bell',.06)
+      this.next.street=t+4+r()*4
+    }
+    if(this.market){
+      smooth(this.dayBus.gain,1)
+      for(const crowd of this.crowds)smooth(crowd.gain,.33)
+    }else if(!this.night){
       for(const crowd of this.crowds)smooth(crowd.gain,.004+.37*market+.06*around(p,66,4));
-      if(steps>.22&&t>=this.next.bell){
+      if(this.time==null&&steps>.22&&t>=this.next.bell){
         this.source(this.samples.bell,.18*steps,.44,1,false,this.dayBus);
         this.next.bell=t+6+4*r();
       }
@@ -279,14 +391,14 @@ export class Sound {
       }
     }else{
     if(t>=this.next.whisper){
-      this.source(this.samples.whisper,.28+.16*tunnel+.1*market,r()<.5?-.94:.94,.68+.42*r(),false,this.nightBus);
+      this.source(this.samples.whisper,this.time==null?.28+.16*tunnel+.1*market:.083,r()<.5?-.94:.94,.68+.42*r(),false,this.nightBus);
       this.next.whisper=t+8+8*r();
     }
     if(t>=this.next.lament){
       this.source(this.samples.lament,.137+.09*around(p,36,7)+.067*market,r()-.5,.66+.38*r(),false,this.far);
       this.next.lament=t+13+9*r();
     }
-    if(steps>.26&&t>=this.next.bell){
+    if(this.time==null&&steps>.26&&t>=this.next.bell){
       this.source(this.samples.bell,.125,.44,.49,false,this.nightBus);
       this.next.bell=t+12+4*r();
     }

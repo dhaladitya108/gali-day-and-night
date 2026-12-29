@@ -1,8 +1,22 @@
-# Gali · Day & Night
+# Gali No. 6
 
-[Play the public walk](https://gali-the-witching-hour.olivesycamore64.chatgpt.site/) · [Making of Gali](https://gali-the-witching-hour.olivesycamore64.chatgpt.site/making-of/)
+[Original public walk](https://gali-the-witching-hour.olivesycamore64.chatgpt.site/) · [Making of Gali](https://gali-the-witching-hour.olivesycamore64.chatgpt.site/making-of/)
 
-Explore five connected lanes in an old North Indian neighbourhood. Start in the dark passage, climb the shrine steps and emerge in the market. Press **T** anywhere to compare afternoon and midnight from the same spot.
+Mum sent you out for tea leaves this morning. Each time you pass the same door, hours slip by. Find your way to the Market through the looping lanes of an old North Indian neighbourhood.
+
+## Play
+
+Use a desktop browser with headphones. Click Play to capture the mouse. Walk with W A S D, hold Shift to run and press Esc to pause. Read the two painted signs on the left. The first Loop is normal.
+
+- If everything is normal, climb the steps and enter the Gate.
+- If you spot an Anomaly, turn back and follow the lanterns and painted arrows around the pillar. The return passage opens as you round the bend.
+- Six correct Calls in a row open the route to the Market. Walk past the chai stall to finish. A wrong Call resets the Gali Number. Time advances either way.
+
+The Found List and counts of correct and missed Calls for each Anomaly are stored locally in the browser under `gali6.calls`. Storage restrictions can prevent saving. The separate Test Mode leaves these records untouched.
+
+Explore keeps the original five-lane walk and Day/Night switch. Use Title to return.
+
+The offline build includes [Noto Sans Devanagari](assets/fonts/OFL.txt), [Fraunces](assets/fonts/FRAUNCES-OFL.txt), [models by 周芸儀 and Microsoft Rocketbox](assets/models/README.md), and [sound effects](assets/audio/README.md).
 
 ## The making of Gali
 
@@ -54,9 +68,13 @@ node tools/pack.mjs
 
 Open `dist/Gali.html` in a WebGL 2 browser. The packer writes `Gali.html` and `Making of Gali.html` to the ignored `dist/` directory, replacing existing files with those names. Open the making-of page separately to compare the builds. Its **Enter the walk** link opens the walk. The walk has no link back to the comparison. During development, you can also serve the repository root over HTTP and open `index.html`.
 
-Night reuses the daylight bake as a dim blue moonlight approximation. Five suspended lamps join the six original lights. A depth-aware mist pass adds halos and a moving ground layer.
+Night reuses the daylight bake as a dim blue moonlight approximation. Five suspended lamps join the six original lights. Play adds four warm Market lamps. A depth-aware mist pass adds halos and a moving ground layer.
 
-## Walk
+## Test individual Anomalies
+
+Run `node tools/pack.mjs --test` and open `dist/Gali-Test.html`. Choose any of the 29 Anomalies or the normal Dog. Each selection starts near the relevant spot and offers the applicable times of day. Use the bracket keys to switch, R to restart and the 5× speed button to toggle faster walking. Drag to look around. This build runs independently of Play and never writes to the Found List.
+
+## Explore
 
 Select Day or Night in the top right or press T. Both modes share the same camera and walk. Day restores the afternoon market sounds. Night starts by default.
 

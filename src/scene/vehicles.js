@@ -106,19 +106,28 @@ export function build(g) {
       }
     }
   }
+  g.plates=[]
   function plate(y,z,rear=false){
     const id='UP 65 '+pick(['AL','CT','B','AS','DM','P'])+' '+Math.floor(g.random()*8999+1000)
     const w=.222,h=rear?.088:.058
     box(0,y,z,w+.01,h+.008,.014,dark)
-    g.sign(...point([0,y,z+(rear?.012:-.012)]),w,h,rear?PI:0,(ctx,W,H)=>{
+    function paint(ctx,W,H,number){
       ctx.fillStyle='#e7e1cb';ctx.fillRect(0,0,W,H)
       ctx.fillStyle='#201c17';ctx.textAlign='center';ctx.textBaseline='middle'
+      if(number!=null){
+        ctx.font='700 '+H*1.08+'px Noto, sans-serif'
+        ctx.textBaseline='alphabetic'
+        ctx.fillText(String.fromCharCode(2406+number),W/2,H*.87,W*.9)
+        return
+      }
       ctx.font='bold '+H*(rear?.51:.66)+'px sans-serif'
       if(rear){
         ctx.fillText(id.slice(0,-4),W/2,H*.27,W*.90)
         ctx.fillText(id.slice(-4),W/2,H*.76,W*.85)
       }else ctx.fillText(id,W/2,H*.53,W*.91)
-    })
+    }
+    const repaint=g.sign(...point([0,y,z+(rear?.012:-.012)]),w,h,rear?PI:0,paint)
+    if(repaint)g.plates.push(number=>repaint((ctx,W,H)=>paint(ctx,W,H,number)))
   }
   function rack(y,z,w=.171){
     for(let i=-2;i<=2;i++)rod([i*w/2,y,z-.145],[i*w/2,y,z+.145],i%2?.006:.009)

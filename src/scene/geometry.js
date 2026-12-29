@@ -1,13 +1,13 @@
 // All authors work in metres, with positive depth down the street.
 export const sections=[[0,0,0,0],[0,0,12,0],[0,0,27,0],[2.05,0,51,Math.PI/2],[16.05,1.92,51,Math.PI/2]]
 export const floor=z=>.16*Math.min(12,Math.max(0,Math.floor((z-4)*2.5+1.00001)))
-const kinds='plaster tile brick wood concrete paver rust stone paint clean metal rubber fabric glow glass sign'.split(' ')
+const kinds='plaster tile brick wood concrete paver rust stone paint clean metal rubber fabric glow glass sign person dog skin petal'.split(' ')
 const sub=(a,b)=>a.map((v,i)=>v-b[i]), cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],unit=a=>{let l=Math.hypot(...a)||1;return a.map(v=>v/l)}
 const tau=Math.PI*2
-export function builder(bake=false){
+export function builder(bake=false,size=4096){
  let seed=371697,random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  let batches=[],blocks=[],lights=[],m,idx,b,atlas,ctx,sx=0,sy=0,rh=0
- if(!bake){atlas=document.createElement('canvas');atlas.width=atlas.height=4096;ctx=atlas.getContext('2d')}
+ if(!bake){atlas=document.createElement('canvas');atlas.width=atlas.height=size;ctx=atlas.getContext('2d')}
  function lane(i){idx=i;let [x,y,z,t]=sections[i-1];m=[x,y,z,Math.cos(t),Math.sin(t)];b=batches[i-1]??={p:[],n:[],c:[],u:[],i:[],charts:[]}}
  function point([x,y,z]){return [m[0]+x*m[3]+z*m[4],m[1]+y,-m[2]-z*m[3]+x*m[4]]}
  function dir([x,y,z]){return [x*m[3]+z*m[4],y,x*m[4]-z*m[3]]}
@@ -90,16 +90,36 @@ export function builder(bake=false){
    for(let j of indices)for(let k=0;k<3;k++)b.n[j+k]=b.n[j+k]*.17+avg[k]*.83
   }
  }
+ function mark(name,fn){
+  const start=b.p.length/3
+  fn()
+  ;(b.parts??=[]).push({name,start,end:b.p.length/3})
+ }
+ function part(fn){
+  const old=b
+  b={p:[],n:[],c:[],u:[],i:[],charts:[]}
+  fn()
+  const result=b
+  b=old
+  return result
+ }
  function sign(x,y,z,w,h,t,draw){
  if(bake)return
  let cv=document.createElement('canvas');cv.width=768;cv.height=Math.max(32,Math.min(1024,Math.round(h/w*768)));let oldSeed=seed;draw(cv.getContext('2d'),768,cv.height);seed=oldSeed
  let W=w<.35?144:w<1?256:512,H=Math.round(cv.height*W/768)
- if(sx+W+4>4096){sy+=rh+4;sx=rh=0}
- if(sy+H>4096)throw Error('graphics atlas full')
+ if(sx+W+4>size){sy+=rh+4;sx=rh=0}
+ if(sy+H>size)throw Error('graphics atlas full')
  ctx.drawImage(cv,sx,sy,W,H)
- let l=sx/4096,r=(sx+W)/4096,u=sy/4096,v=(sy+H)/4096
+ let l=sx/size,r=(sx+W)/size,u=sy/size,v=(sy+H)/size
  group(x,y,z,t,()=>face([[-w/2,h/2,0],[w/2,h/2,0],[w/2,-h/2,0],[-w/2,-h/2,0]],col(0xffffff,'sign'),[0,0,-1],[[l,u],[r,u],[r,v],[l,v]]))
+ const a=sx,h0=sy
  sx+=W+4;rh=Math.max(H,rh)
+ return paint=>{
+  cv.width=768
+  paint(cv.getContext('2d'),768,cv.height)
+  ctx.clearRect(a,h0,W,H)
+  ctx.drawImage(cv,a,h0,W,H)
  }
- return {bake,smooth,lane,group,rod,ring,tri,line,box,ball,block,light,sign,random,floor:z=>idx===4?floor(z):0,batches,blocks,lights,atlas}
+ }
+ return {bake,mark,part,smooth,lane,group,rod,ring,tri,line,box,ball,block,light,sign,random,floor:z=>idx===4?floor(z):0,batches,blocks,lights,atlas}
 }

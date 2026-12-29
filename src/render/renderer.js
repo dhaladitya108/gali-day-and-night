@@ -1,7 +1,12 @@
+import {entryFixtures} from '../scene/ends.js'
+import {ghost} from '../game/ghost.js'
+import {models} from '../game/models.js'
 import {charts} from './charts.js'
 import {dust} from './dust.js'
 import * as T from '../../vendor/three/three.module.min.js'
 import * as S from './shaders.js'
+import {grades} from '../game/time.js'
+import {builder} from '../scene/geometry.js'
 import {city} from '../scene/city.js'
 export async function renderer(canvas){
  const r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:true})
@@ -49,22 +54,42 @@ export async function renderer(canvas){
   [[1.12,3.17,-33.7],[.39,1.44,1.27]],
   [[-.77,2.98,-45.8],[1.9,.3,.09]],
   [[14,4.9,-51.5],[.28,.86,1.1]],
-  [[30.2,5.1,-51.5],[2.1,.49,.16]]
+  [[30.2,5.1,-51.5],[2.1,.49,.16]],
+  ...[18,22,26,34].map((x,i)=>[[x,4.65,-51+(i%2?1:-1)],[2.6,1.29,.37]])
  ]
+ const gLights=g.lights
  g.lights.push(...pendants)
- for(let [key,value] of Object.entries({night:true,res,invVP,previous,atlas,bounceScale:1,envLane:null,envMarket:null,capture:1,origin:cam.position,sm,volume,direction,detail,contacts,pavement,grain,signs,walls,street,reflection:null,mirror:0,clockTime:0,lights:g.lights.map(a=>new T.Vector3(...a[0])),flux:g.lights.map(a=>new T.Vector3(...a[1])),eye:null,colorTex:frame.texture,depthTex:frame.depthTexture,delta:0}))U[key]={value}
+ for(let [key,value] of Object.entries({blink:new T.Vector2(),evening:0,playing:false,fromGate:false,closedGate:true,grade:new T.Vector3(1,1,1),night:true,res,invVP,previous,atlas,bounceScale:1,envLane:null,envMarket:null,capture:1,origin:cam.position,sm,volume,direction,detail,contacts,pavement,grain,signs,walls,street,reflection:null,mirror:0,clockTime:0,lights:g.lights.map(a=>new T.Vector3(...a[0])),flux:g.lights.map(a=>new T.Vector3(...a[1])),eye:null,colorTex:frame.texture,depthTex:frame.depthTexture,delta:0}))U[key]={value}
  let material=mat(S.vertex,S.surface,U)
- for(let b of g.batches){
+ const parts={},ranges=[]
+ function meshFor(b,mat,access){
  let geo=new T.BufferGeometry()
- for(let [key,arr,count] of [['position',b.p,3],['normal',b.n,3],['uv',b.u,2],['bakedUV',b.chartUV,2],['tint',b.c,4]])geo.setAttribute(key,new T.Float32BufferAttribute(arr,count))
- let end=offset+b.p.length/3
- geo.setAttribute('access',new T.Uint8BufferAttribute(shade?shade.subarray(offset,end):new Uint8Array(end-offset).fill(255),1,true))
- offset=end
+ for(let [key,arr,count] of [['position',b.p,3],['normal',b.n,3],['uv',b.u,2],['bakedUV',b.chartUV??new Float32Array(b.u.length),2],['tint',b.c,4]])geo.setAttribute(key,new T.Float32BufferAttribute(arr,count))
+ geo.setAttribute('access',new T.Uint8BufferAttribute(access??new Uint8Array(b.p.length/3).fill(255),1,true))
  geo.setIndex(b.i);geo.computeBoundingSphere()
- let mesh=new T.Mesh(geo,material);mesh.frustumCulled=false;scene.add(mesh)
+ return new T.Mesh(geo,mat)
+ }
+ for(const b of g.batches){
+  let end=offset+b.p.length/3
+  const mesh=meshFor(b,material,shade?.subarray(offset,end))
+  offset=end
+  mesh.frustumCulled=false;scene.add(mesh)
+  if(b.baseCount)ranges.push([mesh.geometry,b.baseCount])
+  for(const {name,start,end} of b.parts??[]){
+   const attr=mesh.geometry.attributes
+   parts[name]=key=>{
+    const a=attr[key],i=start*a.itemSize,values=a.array.subarray(i,end*a.itemSize),original=values.slice()
+    function write(fn){
+     values.set(original)
+     if(fn)fn(values,original)
+     a.addUpdateRange(i,values.length);a.needsUpdate=true
+    }
+    return write
+   }
+  }
  }
  g.batches.length=0
- const blocks=g.blocks;g=null
+ const {blocks,plates,kathaPoster}=g;g=null
  scene.overrideMaterial=mat(S.caster,'out vec4 frag;void main(){frag=vec4(1.);}',{region:{value:0}})
  // Render the three projections into disjoint parts of a single depth atlas.
  for(let [idx,x,y,w,h] of [[0,0,0,1024,4096],[1,1024,0,1536,4096],[2,2560,0,1536,4096]]){
@@ -93,13 +118,14 @@ export async function renderer(canvas){
   let cube=new T.WebGLCubeRenderTarget(192,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
   let camera=new T.PerspectiveCamera(90,1,.08,45)
   camera.position.set(x,y,z)
+  const visibility=scene.children.map(o=>o.visible)
   scene.children.forEach((o,i)=>o.visible=i===lane)
   for(let [i,d] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].entries()){
    camera.up.set(0,d[1]?0:-1,d[1])
    camera.lookAt(x+d[0],y+d[1],z+d[2])
    r.setRenderTarget(cube,i);r.render(scene,camera)
   }
-  scene.children.forEach(o=>o.visible=true)
+  scene.children.forEach((o,i)=>o.visible=visibility[i])
   return cube.texture
  }
  // Keep both reflection sets. Only the first visit to a mode needs a capture.
@@ -115,11 +141,83 @@ export async function renderer(canvas){
   }
   const [lane,market]=reflections.get(night)
   U.envLane.value=lane;U.envMarket.value=market
-  fixtures.forEach(mesh=>mesh.visible=night)
+  fixtures.forEach((mesh,i)=>mesh.visible=night&&(i<15||U.playing.value))
   changed=true
  }
+ setNight(false)
  setNight(true)
  scene.add(dust(U))
+ const builderPlay=builder(false,2048),sheet=new T.CanvasTexture(builderPlay.atlas)
+ sheet.flipY=false;sheet.anisotropy=4
+ const playMaterial=mat(S.vertex,S.surface,{...U,signs:{value:sheet}})
+ const objects=new T.Group()
+ scene.add(objects)
+ function make(build){
+  builderPlay.lane(1)
+  const mesh=meshFor(builderPlay.part(()=>build(builderPlay)),playMaterial)
+  objects.add(mesh)
+  return mesh
+ }
+ const wall=make(g=>g.box(0,3,-3.1,2.4,6,.24,0x998673,'concrete'))
+ const group=new T.Group()
+ objects.add(group)
+ function add(build){
+  const mesh=make(build)
+  group.add(mesh)
+  return mesh
+ }
+ const shutter=entryFixtures(add)
+ const gate=add(g=>g.box(16,3.32,51,.08,2.8,1.7,0x0a0909,'wood'))
+ function lamps(level=()=>1,blink=false){
+  U.blink.value.set(0,0)
+  gLights.forEach(([[x,,z],color],i)=>{
+   const distance=x>2?51+x:-z
+   const intensity=i>=11&&!U.playing.value?0:level(distance,i)
+   if(blink&&intensity<1)U.blink.value.set(distance,1-intensity)
+   U.flux.value[i].set(...color).multiplyScalar(intensity)
+   if(i>=6){
+    const bulb=fixtures[(i-6)*3+2]
+    bulb.material.color.setRGB(...color).multiplyScalar(intensity*3)
+   }
+  })
+ }
+ function play(enabled){
+  U.evening.value=0
+  U.playing.value=group.visible=enabled;wall.visible=!enabled
+  for(const [geo,count] of ranges)geo.setDrawRange(0,enabled?Infinity:count)
+  U.grade.value.set(1,1,1);lamps()
+ }
+ function time(index,closed){
+  U.evening.value=+(index===2)
+  gate.visible=U.closedGate.value=closed
+  U.grade.value.set(...grades[index])
+  setNight(index>=2)
+ }
+ play(false)
+ function warm(){
+  const visible=group.children.map(o=>o.visible)
+  group.visible=true
+  group.children.forEach(o=>{o.visible=true;o.frustumCulled=false})
+  r.setRenderTarget(frame);r.render(scene,cam);r.setRenderTarget(null)
+  group.children.forEach((o,i)=>{o.visible=visible[i];o.frustumCulled=true})
+  group.visible=false
+ }
+ const [skin,...poses]=await Promise.all([
+  load('assets/models/actors.webp'),
+  ...['assets/models/dog.bin','assets/models/arjun.bin','assets/models/carlos.bin','assets/models/priya.bin'].map(url=>fetch(url).then(r=>r.arrayBuffer()))
+ ])
+ const actors=models(group,mat(S.vertex,S.surface,{...U,signs:{value:skin}}),...poses)
+ function entry(walker){
+  shutter.visible=!walker.inBend
+  U.fromGate.value=walker.fromGate
+ }
+ const game={ghost:ghost(group,U),...actors,entry,blocks,parts,add,play,time,lamps,warm,
+  kathaPoster:mirrored=>{kathaPoster(mirrored);signs.needsUpdate=true},
+  setPlates(number){
+   for(const repaint of plates)repaint(number)
+   signs.needsUpdate=true
+  }
+ }
  const quad=new T.Mesh(new T.PlaneGeometry(2,2)),ortho=new T.Camera()
  quad.frustumCulled=false
  let post=mat(S.screen,S.post,U),adapt=mat(S.screen,S.adapt,U)
@@ -144,5 +242,5 @@ export async function renderer(canvas){
  eyes.reverse();U.eye.value=eyes[0].texture;quad.material=post;r.setRenderTarget(null);r.render(quad,ortho)
  previous.copy(vp)
  }
- return {setNight,cam,blocks,draw,resize,setBounce:value=>U.bounceScale.value=value}
+ return {game,setNight,cam,blocks,draw,resize,setBounce:value=>U.bounceScale.value=value}
 }

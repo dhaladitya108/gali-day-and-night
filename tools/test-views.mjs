@@ -1,0 +1,35 @@
+// [x, distance down lane, yaw, pitch, optional cue]. All positions are on
+// level ground. Face the clue, or leave just enough room to trigger it.
+const left=-Math.PI/2,right=Math.PI/2
+export const testViews={
+ '':[.052,.165,.033,-.474],
+ D1:[0,-.3,0,-.38],
+ D2:[0,.15,0,-.48,'Walk forward to see the dog move backwards.'],
+ D4:[0,.32,0,-.53,'Walk past the dog and look back.'],
+ P1:[.36,.97,-1.38,.06,'Expected Gali No. 0.'],
+ P2:[.18,12.02,-.73,-.04],
+ P3:[.12,8.15,left,-.08],
+ P4:[-.43,5.51,right,.08],
+ U1:[-.34,15.22,.82,-.24],
+ U2:[0,17.15,0,.41],
+ U3:[.78,17.9,-.65,.46,'Watch the blue shirt. Look down for the puddle.'],
+ U4:[0,20.6,0,-.79],
+ S1:[-.33,35.68,-1.32,-.51],
+ S2:[-.35,39.15,left,.09,'Move left and right with A and D to watch the eyes.'],
+ S3:[-.12,9.3,.67,-.64],
+ S4:[2.35,51,right,.32],
+ S5:[.05,32.54,left,-.15],
+ S6:[-.06,34.46,left,-.24,'Move sideways to see him turn.'],
+ S7:[-.21,34.46,left,-.58],
+ T1:[4.9,51,right,-.27],
+ T2:[4.2,51,right,-.15],
+ T3:[2.8,50.58,.3,.43],
+ T4:[.94,50.21,1.05,-.71],
+ A1:[0,7.5,0,-.1,'Walk forward to hear Mum behind you.'],
+ A2:[0,21.6,0,-.1,'Walk, then stop.'],
+ A3:[4.5,51,right,0,'Walk toward the steps to hear the bell ring twice.'],
+ A4:[-.48,16.24,1.43,-.6,'Listen for water filling the bucket.'],
+ X1:[0,15.65,0,.46,'Walk toward the hanging lamp. It blinks once on approach.'],
+ X2:[0,45.35,-.83,-.06],
+ X3:[0,42.45,0,-.08,'Step forward, watch the far wall, then back away.']
+}

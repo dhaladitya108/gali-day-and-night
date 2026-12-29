@@ -4,7 +4,7 @@ Turn the Gali walk into an anomaly-finding game. Words in **bold capitals** (Loo
 
 ## 1. The game in one page
 
-- **Story:** Mum has sent you to buy something before the shop shuts. The shop is in the night Market at the top of the steps, but the lanes keep looping.
+- **Story:** Mum sent you out for tea leaves this morning. The Market is a five-minute walk away, but hours slip by each time the lane loops. By the time you reach the shop, it’s night.
 - **Loop:** passage → pump → shops → steps, about 50 seconds at walking pace. The Market is not part of the Loop.
 - **Rule:** a painted wall sign in Hindi and English says:
   - Something is wrong: turn back.
@@ -16,24 +16,24 @@ Turn the Gali walk into an anomaly-finding game. Words in **bold capitals** (Loo
   - The Gali No. 6 lane is always normal, and its gate at the top of the steps opens into the Market.
 - **Time of Day:** moves one step every Loop, whatever the Call was: Morning, then Afternoon, then Evening, then Night for good.
 - **Dog:** a stray dog walks with you every Loop. It never helps, and sometimes it is the Anomaly.
-- **Anomalies:** there are 30, all small (no new lighting bake).
+- **Anomalies:** there are 29, all small (no new lighting bake).
   - 8 are Star Anomalies.
-  - 3 are Threats.
+  - 1 is a Threat.
   - 4 are sound-only.
   - Many come from Indian lane life.
-- **The end:** you climb into a warm night Market full of lamps and people, and the Dog runs to a chai stall. Then the Found List shows (for example, "14 / 30 found") with **Play again**. The Found List is saved between visits.
+- **The end:** you climb into a warm night Market full of lamps and people, and the Dog runs to a chai stall. Then the Found List shows (for example, "14 / 29 found") with **Play again**. The Found List is saved between visits.
 - **Modes:** the title screen offers **Play** and **Explore**. Explore is today's five-lane walk with the Day/Night switch and no Dog.
 - **Platform:** computer only for now. Phones come in a later version.
 - **Name:** *Gali No. 6*.
 
 ## 2. How a Loop works
 
-### The two dark ends
+### The two covered ends
 
-The key trick is that the player must never see the jump back to the start. Both ends of the Loop get a short, dark, covered passage (a *chhatta*), and both look exactly the same inside.
+The key trick is that the player must never see the jump back to the start. Both ends of the Loop get a short, lantern-lit covered passage (a *chhatta*), and both look exactly the same inside.
 
-- **The Entry, behind the passage start:** a dark covered passage with a U-shaped bend around a pillar. You walk in from the lane, go around the pillar, and walk back out into the lane. While you are out of sight inside the bend, the lane is reset for the next Loop.
-- **The Gate, at the top of the steps:** a dark archway in place of the open view into the Market. Partway inside, where it's darkest, you are moved into the matching spot inside the Entry. The jump also turns you 90° and drops you 1.92 m, so you come out walking forward down the passage.
+- **The Entry, behind the passage start:** a lantern-lit U-shaped bend around a pillar. A shutter leaves one way in. Painted arrows guide you around the pillar, where the shutter opens for your walk back out. While you are out of sight inside the bend, the lane is reset for the next Loop.
+- **The Gate, at the top of the steps:** a dark archway in place of the open view into the Market. Partway inside, in the warm haze, you are moved into the matching spot inside the Entry. The jump also turns you 90° and drops you 1.92 m, so you come out walking forward down the passage.
 
 So "walk on" and "turn back" both bring you out of the Entry, into the next Loop. Neither needs a fade.
 
@@ -70,7 +70,7 @@ All changes happen while you are inside the Entry or the Gate: the next Anomaly,
 
 Each Anomaly carries its settings: `star`, `threat`, `sound`, `times` (which Times of Day it works at), and `needs` (`models` if it needs a 3D model).
 
-## 4. The 30 Anomalies
+## 4. The 29 Anomalies
 
 **Key:**
 - ★ = Star Anomaly
@@ -84,7 +84,7 @@ Each Anomaly carries its settings: `star`, `threat`, `sound`, `times` (which Tim
 | # | Anomaly | Level | Notes |
 | --- | --- | --- | --- |
 | P1 | The Gali No. sign shows the wrong number | Medium | Sign swap |
-| P2 | The Hindi line on the rules sign is a mirror image | Hard | Fair to people who can't read Hindi too, because the letter shapes visibly flip |
+| P2 | The Shri Ram Katha poster on the blue door after the scooter is mirrored | Medium | Only the lettering flips. ॐ stays upright. |
 | P3 ★ | A wooden door is open a crack, with a lamp on inside and two eyes watching | Easy | Best in the Evening and at Night |
 | P4 | The meter bank's dials spin fast and a red light blinks | Medium | |
 
@@ -101,11 +101,11 @@ Each Anomaly carries its settings: `star`, `threat`, `sound`, `times` (which Tim
 
 | # | Anomaly | Level | Notes |
 | --- | --- | --- | --- |
-| S1 ★ | One shutter is half up, with two bare feet standing still under it | Easy | Feet are simple code shapes |
-| S2 | The face on a torn poster now looks at you | Medium | Poster texture swap |
-| S3 | The scooter's number plate shows the Gali Number in Hindi digits | Hard | |
-| S4 | The saffron banner is black | Medium | |
-| S5 | A shop sign's lettering is written backwards | Medium | |
+| S1 ★ | One shutter is half up, with two bare feet standing still under it | Easy | Bare feet on the threshold beneath trouser cuffs |
+| S2 | The eyes on the torn Ramleela poster follow you as you walk past | Medium | Both pupils turn toward the player |
+| S3 | Every scooter and motorcycle shows the Gali Number in Hindi digits | Medium | Front and rear plates |
+| S4 | The saffron banner above the shrine steps turns black | Medium | |
+| S5 | The Hindi and English lettering on the Kashi Machine Works shutter is backwards | Medium | |
 | S6 ★ 🐕 | The uncle on the plastic chair turns his head to follow you | Medium | The uncle sits there on every Loop |
 | S7 🐕 | The uncle's newspaper is upside down | Hard | |
 
@@ -124,7 +124,6 @@ Each Anomaly carries its settings: `star`, `threat`, `sound`, `times` (which Tim
 | --- | --- | --- | --- |
 | D1 ★ | There are two Dogs, exactly the same | Easy | |
 | D2 | The Dog walks backwards, keeping pace with you | Medium | |
-| D3 | The Dog has no shadow | Hard | Turn off its live shadow |
 | D4 | The Dog sits and stares at you, and won't follow | Medium | |
 
 ### Sound only 🔊
@@ -133,22 +132,26 @@ Each Anomaly carries its settings: `star`, `threat`, `sound`, `times` (which Tim
 | --- | --- | --- | --- |
 | A1 ★ | Mum calls your name from behind you, back at the passage start | Medium | |
 | A2 | When you stop, the footsteps behind you keep coming closer | Medium | The game already plays two steps after you stop; here they don't stop |
-| A3 | The shrine bell rings once as you pass, and no one is there | Medium | |
+| A3 | The shrine bell rings twice as you pass, and no one is there | Medium | |
 | A4 | You hear a bucket filling at the pump, but the handle is still | Hard | |
+
+### Lane lighting
+
+| # | Anomaly | Level | Notes |
+| --- | --- | --- | --- |
+| X1 | Each lamp blinks once as you approach from either direction, about 3 m ahead | Medium | Evening and Night only |
 
 ### Threats ⚠
 
 | # | Anomaly | Warning | What it does |
 | --- | --- | --- | --- |
-| X1 | The lamps go out one by one, from the far end toward you | A buzz, and the far lamp flickers | If the dark reaches you, the Gali Number goes to 0 (Evening and Night only) |
-| X2 | Shutters slam down one after another, coming toward you | A distant clang, then a rattle | If they reach you, the Gali Number goes to 0 |
-| X3 🐕 | Glowing eyes at the top of the steps, then a pack of dogs rushes down | Growling, and our Dog freezes | If they reach you, the Gali Number goes to 0 |
+| X3 | A faceless figure in black emerges through the far wall, cries out, then pursues you at evening or night | A rising wail, and our Dog freezes | If it reaches you, the Gali Number goes to 0 |
 
 **Counts:**
 - 8 Stars: P3, U1, U4, S1, S6, T3, D1, A1.
-- Easy 6, Medium 15, Hard 6, plus the 3 Threats.
+- Easy 7, Medium 18, Hard 3, plus 1 Threat.
 - 23 can be built before the models arrive.
-- 7 need the models: the 4 Dog ones (D1–D4), the 2 uncle ones (S6, S7) and the dog pack (X3).
+- 5 need the models: the 3 Dog ones (D1, D2, D4) and the 2 uncle ones (S6, S7).
 
 ## 5. The rule that keeps anomalies cheap
 
@@ -197,11 +200,11 @@ The scene is built once from code into five merged meshes, one per lane. Anomaly
   - Turned off: the 1–5 jumps, T, G, the guided walk and the Day/Night switch.
 - **Pause (Esc):** Resume, Sound, Mouse speed, Quit to title.
 - **Found List:**
-  - A grid of 30 cards. Found ones show their name and zone; missing ones show "?".
+  - A grid of 29 cards. Found ones show their name and zone; missing ones show "?".
   - Also opens from the title.
   - Saved in the browser.
 - **Explore:** today's walk, unchanged, with all the current keys and the Day/Night switch.
-- **Loading text:** "Mum needs you at the market…" plus "Headphones recommended".
+- **Loading text:** "Just a five-minute walk to the market…" plus "Headphones recommended".
 
 ## 7. Code layout
 
@@ -242,15 +245,15 @@ Each phase ends with something you can play.
 | **1. Loop** | Build the Entry and the Gate. Rebake the lighting once. Add the jump between ends, Calls, both signs and Run state. No Anomalies yet. | You can loop forever with no visible jump, and the sign counts up and resets |
 | **2. Anomaly system** | Switchable meshes lit by the light grid, sign swaps, lamp control, sound hooks, the picker and graphics warm-up. A dev-only key forces any Anomaly. | One test Anomaly comes and goes cleanly |
 | **3. Time of Day** | The four looks, changed inside the dark ends. Lamps come on in the Evening. Sounds for each time. | Loops 1–4 go Morning → Night, and Night stays |
-| **4. First batch** | The 23 Anomalies that don't need models, including 4 sounds and Threats X1 and X2 | A full Run can be played to Gali No. 6 |
+| **4. First batch** | The 24 Anomalies that don't need models, including 4 sounds and blinking lamps | A full Run can be played to Gali No. 6 |
 | **5. Screens** | Title, pause, mouse grab, Play keys, Market ending (lamps, no crowd yet), Found List and saving, Devanagari font. Explore from the title. | A new player can go from title to Market to Play again with no help |
-| **6. Models** *(next step, as agreed)* | Find free (CC0) Dog and people models. Make the Dog follow the route and reset with each Loop. The uncle, the Market crowd, D1–D4, S6, S7 and X3. | All 30 Anomalies in |
+| **6. Models** | Integrate the [credited character models](../../assets/models/README.md). Make the Dog follow the route and reset with each Loop. The uncle, the Market crowd, D1, D2, D4, S6 and S7. Build the veiled figure for X3 separately. | All 29 Anomalies in |
 | **7. Playtest and tune** | Keep a log on the computer of how often each Anomaly is missed. Make the too-hard ones easier, and choose the Stars again. Check fairness and speed. | Most testers reach the Market in 15–40 minutes |
 | **8. Release** | Rename to Gali No. 6, update the README, leave the making-of page as is, and pack `dist/`. | `node tools/verify.mjs` and `node tools/pack.mjs` both pass |
 
 ## 9. Checks to add to `tools/verify.mjs`
 
-- **Picker:** Loop 1 is always normal. No repeats until all 30 are seen. Stars come up more in the early Loops. The rules for Time of Day and Threats are kept.
+- **Picker:** Loop 1 is always normal. No repeats until all 29 are seen. Stars come up more in the early Loops. The rules for Time of Day and Threats are kept.
 - **Ends:** going through the Gate always lands you inside the Entry, facing forward, at the right height. Walking back through the Entry always counts as a "something's wrong" Call.
 - **Anomalies:** every Anomaly builds, starts and stops without leaving anything behind.
 - **Existing checks:** the current guided walk and Explore checks still pass.
@@ -262,8 +265,8 @@ Each phase ends with something you can play.
 | The jump at the Gate shows: a pop in light, sound or the Dog's position | Do it first (Phase 1), and keep both ends identical and dark |
 | A baked shadow gives away a moved object | Rule 3 in section 5. Check each Anomaly in all four Times of Day. |
 | A Loop of about 50 s, plus resets, makes Runs too long | Shift to run. Measure in Phase 7. If needed, shorten the shops lane in Play. |
-| Sound Anomalies are unfair without headphones | Only 4 of the 30, plus the note on the title screen |
-| The Hindi-only Anomaly (P2) is unfair to people who can't read Hindi | The letters visibly mirror, so anyone can spot it. Check in playtest. |
+| Sound Anomalies are unfair without headphones | Only 4 of the 29, plus the note on the title screen |
+| Players who cannot read Hindi may miss P2 | Check whether the reversed lettering alone is noticeable in playtests. |
 | Graphics freezes when an Anomaly switches | Warm up all graphics during loading |
 | Too close to a copy of Exit 8 | Our own setting, the Dog, Time of Day, Indian lane Anomalies and the Market ending. No subway look, no exit signs. |
 

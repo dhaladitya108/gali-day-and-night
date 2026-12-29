@@ -1,3 +1,4 @@
+import {insideEnd,cross} from '../game/loop.js'
 import {floor} from '../scene/geometry.js'
 import {views} from './views.js'
 
@@ -18,11 +19,12 @@ export class Walker{
  }
  jump(i){
   let [x,z,y,yaw,pitch]=views[i]
-  Object.assign(this,{x,z,y,yaw,pitch,dx:0,dz:0,speed:0,phase:0,auto:false,stance:y-height(x),reset:true})
+  Object.assign(this,{x,z,y,yaw,pitch,dx:0,dz:0,speed:0,phase:0,auto:false,inBend:false,fromGate:false,stance:y-height(x),reset:true})
  }
- get distance(){return this.x>1.5?51+this.x:this.z}
+ get distance(){return this.x>1.5&&this.z>0?51+this.x:this.z}
  valid(x,z){
-  if(!inside(x,z))return false
+  if(!(this.run?insideEnd(x,z,this.run.number===6,this.inBend)??inside(x,z):inside(x,z)))return false
+  if(this.run&&x<-.62&&Math.abs(z-34.46)<.48)return false
   for(let [cx,cz,w,d] of this.blocks)if(Math.abs(x-cx)<w+.185&&Math.abs(z-cz)<d+.185)return false
   return true
  }
@@ -54,7 +56,7 @@ export class Walker{
    this.look(((k.ArrowRight||0)-(k.ArrowLeft||0))*dt*1.56,((k.KeyC||0)-(k.KeyE||0))*dt)
    let f=(k.KeyW||k.ArrowUp||0)-(k.KeyS||k.ArrowDown||0)+stick[1],r=(k.KeyD||0)-(k.KeyA||0)+stick[0]
    dx=f*Math.sin(yaw)+r*Math.cos(yaw);dz=f*Math.cos(yaw)-r*Math.sin(yaw)
-   if(k.ShiftLeft)speed*=1.46
+   if(k.ShiftLeft||k.ShiftRight)speed*=1.46
   }
   let scale=speed/Math.max(1,Math.hypot(dx,dz)),ease=1-Math.exp(-dt*10.8)
   this.dx=lerp(this.dx,dx*scale,ease);this.dz=lerp(this.dz,dz*scale,ease)
@@ -65,6 +67,10 @@ export class Walker{
   if(this.speed>.02)this.stance=lerp(this.stance,1.575,1-Math.exp(-dt*1.85))
   this.y=lerp(this.y,height(this.x)+this.stance,1-Math.exp(-dt*13))
   this.phase+=Math.PI*distance/(stairs?.4:.652)
+  if(this.run){
+   const end=cross(this)
+   if(end)this.onEnd(end)
+  }
   let f=Math.min(1,this.speed/1.18),sway=.032*Math.sin(this.phase)*f
   let bob=-Math.cos(this.phase*2)*.026*f+.0023*f*Math.sin(time*1.88)
   cam.position.set(this.x+sway*Math.cos(this.yaw),this.y+bob,-this.z+sway*Math.sin(this.yaw))
