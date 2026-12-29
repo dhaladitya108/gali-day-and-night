@@ -70,6 +70,10 @@ Open `dist/Gali.html` in a WebGL 2 browser. The packer writes `Gali.html` and `M
 
 Night reuses the daylight bake as a dim blue moonlight approximation. Five suspended lamps join the six original lights. Play adds four warm Market lamps. A depth-aware mist pass adds halos and a moving ground layer.
 
+## Build for web hosting
+
+Run `node tools/web.mjs` and serve `dist/web/` as the site root. The build verifies lossless gzip copies of the baked lighting and character data. Serve the `.bin.gz` files as static bytes without adding a Content-Encoding header. The browser decompresses them while loading. The original binaries remain available as a fallback. Rebuild after changing the source or assets.
+
 ## Test individual Anomalies
 
 Run `node tools/pack.mjs --test` and open `dist/Gali-Test.html`. Choose any of the 29 Anomalies or the normal Dog. Each selection starts near the relevant spot and offers the applicable times of day. Use the bracket keys to switch, R to restart and the 5× speed button to toggle faster walking. Drag to look around. This build runs independently of Play and never writes to the Found List.

@@ -5,8 +5,33 @@ function unpack(data){
  const index=new T.BufferAttribute(new Uint16Array(data,12,count),1)
  const uv=new T.BufferAttribute(new Uint16Array(data,12+2*count,size/3*2),2,true)
  const offset=12+2*count+uv.array.byteLength
- const frames=Array.from({length},(_,i)=>Float32Array.from(new Int16Array(data,offset+2*i*size,size),v=>v/10000))
+ const frames=Array.from({length},(_,i)=>{
+  const src=new Int16Array(data,offset+2*i*size,size),dst=new Float32Array(size)
+  for(let j=0;j<size;j++)dst[j]=src[j]/10000
+  return dst
+ })
  return {frames,index,uv}
+}
+
+// Animated meshes use tightly packed XYZ and indexed triangles. Accumulate
+// area-weighted normals in the same order as Three, without per-face
+// BufferAttribute reads/writes and Vector3 conversions on every pose.
+function poseNormals(p,indices,out){
+ out.fill(0)
+ for(let k=0;k<indices.length;k+=3){
+  const a=indices[k]*3,b=indices[k+1]*3,c=indices[k+2]*3
+  const x=p[c]-p[b],y=p[c+1]-p[b+1],z=p[c+2]-p[b+2]
+  const u=p[a]-p[b],v=p[a+1]-p[b+1],w=p[a+2]-p[b+2]
+  const nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u
+  out[a]+=nx;out[a+1]+=ny;out[a+2]+=nz
+  out[b]+=nx;out[b+1]+=ny;out[b+2]+=nz
+  out[c]+=nx;out[c+1]+=ny;out[c+2]+=nz
+ }
+ for(let k=0;k<out.length;k+=3){
+  const x=out[k],y=out[k+1],z=out[k+2]
+  const scale=1/(Math.sqrt(x*x+y*y+z*z)||1)
+  out[k]=x*scale;out[k+1]=y*scale;out[k+2]=z*scale
+ }
 }
 
 export function models(group,material,dog,...people){
@@ -25,6 +50,8 @@ export function models(group,material,dog,...people){
   for(let i=0;i<n;i++)tint.set([color>>16,color>>8&255,color&255,kind],i*4)
   geo.setIndex(index)
   geo.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage))
+  const normals=new T.BufferAttribute(new Float32Array(p.length),3).setUsage(T.DynamicDrawUsage)
+  geo.setAttribute('normal',normals)
   geo.setAttribute('tint',new T.BufferAttribute(tint,4))
   geo.setAttribute('uv',uv)
   geo.setAttribute('bakedUV',new T.BufferAttribute(new Float32Array(n*2),2))
@@ -37,10 +64,12 @@ export function models(group,material,dog,...people){
   obj.add(shadow)
   obj.pose=(i,j=i,t=0,adjust)=>{
    const a=frames[i],b=frames[j]
-   for(let k=0;k<p.length;k++)p[k]=a[k]+(b[k]-a[k])*t
+   if(i===j)p.set(a)
+   else for(let k=0;k<p.length;k++)p[k]=a[k]+(b[k]-a[k])*t
    adjust?.(p)
    geo.attributes.position.needsUpdate=true
-   geo.computeVertexNormals()
+   poseNormals(p,index.array,normals.array)
+   normals.needsUpdate=true
   }
   return obj
  }

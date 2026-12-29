@@ -330,13 +330,20 @@ console.log('All 29 Anomalies built, started, updated and cleared')
 // Catch corrupt pose offsets, UV counts and frame references.
 const cast=new Group()
 const actors=models(cast,undefined,bytes('dog'),bytes('arjun'),bytes('carlos'),bytes('priya'))
+function checkNormals(mesh){
+ const reference=mesh.geometry.clone()
+ reference.computeVertexNormals()
+ assert.deepEqual(mesh.geometry.attributes.normal.array,reference.attributes.normal.array)
+ reference.dispose()
+}
 const pup=actors.dogMesh()
 for(let variant=0;variant<3;variant++){
  const person=actors.person(0xffffff,false,variant)
- for(const talk of [true,false])for(const time of [0,Math.PI/2,4.5])person.move(time,talk)
+ for(const talk of [true,false])for(const time of [0,Math.PI/2,4.5]){person.move(time,talk);checkNormals(person)}
 }
 const reader=actors.person(0xffffff,true)
 reader.turn(1.1)
+checkNormals(reader)
 for(const m of cast.children){
  const {attributes,index}=m.geometry
  assert.equal(attributes.position.count,attributes.uv.count)
@@ -345,9 +352,11 @@ for(const m of cast.children){
 }
 for(let phase=0;phase<24;phase++){
  pup.walk(phase/24,false,1,0,.4,.38)
+ checkNormals(pup)
  assert(pup.geometry.attributes.position.array.every(Number.isFinite))
 }
 pup.walk(8,true,1,1)
+checkNormals(pup)
 pup.geometry.computeBoundingBox()
 assert(pup.geometry.boundingBox.min.y>=-.01)
 console.log('Character geometry, crowd poses and Dog animation passed')
