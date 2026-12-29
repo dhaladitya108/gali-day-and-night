@@ -93,7 +93,12 @@ for(let [name,src] of sources){
 await import(map['${entry}'])
 </script>`
 mkdirSync('dist', {recursive:true})
-const template=read('index.html','utf8')
+function page(file){
+ return read(file,'utf8')
+  .replace(/<link rel="icon" href="[^"]+\.ico".*\n/,'')
+  .replace(/href="(?:\.\.\/)?favicon\.svg"/,'href="data:image/svg+xml;base64,'+read('favicon.svg').toString('base64')+'"')
+}
+const template=page('index.html')
 const html=(testing?template.replace(/<main id="screen"[\s\S]*?<script type="module"/,()=>read('tools/test-lane.html','utf8')+'<script type="module"').replace('<title>Gali No. 6','<title>Gali No. 6 · Test lane'):template)
  .replace('<link rel="stylesheet" href="src/ui/home.css">',()=>'<style>'+read('src/ui/home.css','utf8')+'</style>')
  .replace('assets/fonts/noto.ttf','data:font/ttf;base64,'+read('assets/fonts/noto.ttf').toString('base64'))
@@ -108,7 +113,7 @@ if(testing){
 writeFileSync('dist/Gali.html',html)
 
 // Keep the comparison usable offline with the same one-way route as the site.
-const story=read('making-of/index.html','utf8')
+const story=page('making-of/index.html')
  .replace('href="../"', 'href="Gali.html"')
  .replace('<link rel="stylesheet" href="story.css">',()=>'<style>'+read('making-of/story.css','utf8')+'</style>')
  .replace('<script src="story.js"></script>',()=>'<script>'+read('making-of/story.js','utf8')+'</script>')
